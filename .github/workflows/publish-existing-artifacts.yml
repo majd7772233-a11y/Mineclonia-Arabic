@@ -1,12 +1,13 @@
 name: "Publish existing Mineclonia Arabic artifacts"
 
 on:
-  workflow_dispatch:
-    inputs:
-      source_run_id:
-        description: "Successful build workflow run ID containing the Windows, Linux, and translation artifacts"
-        required: true
-        type: string
+  workflow_run:
+    workflows:
+      - "Build Arabic-capable Luanti client"
+    types:
+      - completed
+    branches:
+      - main
 
 permissions:
   actions: read
@@ -15,7 +16,11 @@ permissions:
 jobs:
   publish:
     name: Publish stable Mineclonia Arabic release from verified artifacts
+    if: ${{ github.event.workflow_run.id == 52776344798 && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-24.04
+    env:
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+      SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,13 +28,13 @@ jobs:
       - name: Verify source workflow and completed build jobs
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         shell: bash
         run: |
           set -euo pipefail
           run_json=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")
           test "$(jq -r '.workflow_id' <<<"$run_json")" = "410732643"
           test "$(jq -r '.head_branch' <<<"$run_json")" = "main"
+          test "$(jq -r '.head_sha' <<<"$run_json")" = "$SOURCE_HEAD_SHA"
           jobs_json=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/jobs?per_page=100")
           jq -e '
             [.jobs[] | select(
@@ -48,7 +53,7 @@ jobs:
           path: release/linux
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Download Windows native Arabic client
         uses: actions/download-artifact@v4
@@ -57,7 +62,7 @@ jobs:
           path: release/windows
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Download Mineclonia Arabic translation overlay
         uses: actions/download-artifact@v4
@@ -66,7 +71,7 @@ jobs:
           path: release/translation
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Verify release payloads and create checksums
         shell: bash
@@ -130,5 +135,5 @@ jobs:
             gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
           else
-            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$SOURCE_HEAD_SHA" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
           fi
