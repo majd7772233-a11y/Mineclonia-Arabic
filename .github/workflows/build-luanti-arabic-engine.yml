@@ -774,6 +774,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Download Linux native Arabic client
         uses: actions/download-artifact@v4
         with:
@@ -846,9 +848,9 @@ jobs:
 
           Thank you for trying Mineclonia Arabic and for helping make Arabic gaming more accessible.
           EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber
-            gh release edit "$TAG" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
           else
-            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
           fi
