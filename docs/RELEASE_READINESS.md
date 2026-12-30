@@ -1,60 +1,61 @@
-# جاهزية النشر — Mineclonia Arabic v1.0.0
+# جاهزية نشر Mineclonia Arabic v1.0.0
 
 آخر تحديث: 2026-12-30
+فرع العمل: work/arabic-engine-support
+HEAD المفحوص: c240da7abc01a3a3d57f1db1a053f2ec72bc4d8c
+main قبل الدمج: a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d
+Pull Request: #1
 
-## نموذج الإصدار
+## محتوى الإصدار
 
-الإصدار الموحد يحتوي على:
-- عميل Luanti 5.17.0 مع دعم العربية الأصلي، مبني من luanti/code.
-- حزمة ترجمة Mineclonia من PO المصدرية وملفات TR/PO runtime.
-- ملفات SHA-256 وتعليمات التثبيت بالعربية والإنجليزية.
+يقدّم الإصدار تجربة Mineclonia عربية متكاملة، ويضم:
+- عميل Luanti بدعم عربي أصلي وتخطيط للنصوص المختلطة.
+- حزمة تعريب Mineclonia وملفات التشغيل.
+- دليل تثبيت عربي وإنجليزي بصياغة موجهة للاعب.
+- بصمات SHA-256 للتحقق من ملفات التنزيل.
 
-لا تحتوي الحزمة على مجلد Luanti القديم أو سكربت التفعيل السابق أو MO bridge منفصل. اختيار العربية والتشكيل وBiDi وRTL مسؤولية العميل المعاد بناؤه.
+## الترجمة
 
-## الترجمة واختبار المستخدم
+تضم الحزمة 163 وحدة: 162 كتالوج تشغيل TR وكتالوج PO أصلي واحد لصيغ الجمع والسياقات، بإجمالي 5,018 رسالة مترجمة. أكد صاحب المشروع أنه لعب Mineclonia وراجع الترجمة بنفسه أثناء اللعب.
 
-تضم قاعدة الترجمة 163 وحدة (162 ملف TR وملف PO أصلي واحد لصيغ الجمع والسياقات)، وبها 5,018 رسالة مترجمة حسب لقطة المصدر المثبتة.
+ملفات الترجمة المصدرية هي ملفات PO، وتُولّد منها ملفات TR في CI. تمت مراجعة صيغ:
+- White Concrete Stairs: درج خرساني أبيض.
+- White Terracotta Stairs: درج تيراكوتا أبيض.
+- White Concrete Slab: بلاطة خرسانية بيضاء.
+- White Terracotta Slab: بلاطة تيراكوتا بيضاء.
+- Screwdriver: مفك البراغي.
 
-أكد مالك المشروع أنه لعب Mineclonia واختبر الترجمة العربية يدوياً على تثبيته المحلي المبلغ عنه release=39603 باستخدام عميل Luanti المعاد بناؤه. أُجريت مراجعة إضافية لصياغة درج الخرسانة الأبيض ودرج التيراكوتا الأبيض واسم Screwdriver. ستُعاد توليد TR من PO في CI بدلاً من تعديل TR يدوياً.
+## أدلة البناء — Run #126
 
-لقطة مصدر قوالب الترجمة المثبتة هي commit 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da، والنسخة الظاهرة في README المصدر 0.123.0. لا توجد مقارنة Git كاملة تثبت أن كل ملفات تثبيت release=39603 مطابقة حرفياً لتلك اللقطة. ولا يعني اختبار مالك المشروع أن الترجمة دُمجت في Weblate أو اعتمدت رسمياً upstream.
+Run #126 / 52705087944 اكتمل بنجاح على HEAD أعلاه:
+- [x] جدولة الوظائف.
+- [x] كتالوجات المحرك وgettext وLua وتسجيل اختبارات C++.
+- [x] حزمة Mineclonia: 162 TR + 1 PO، و5,018 رسالة، مع manifest وchecksum مطابق.
+- [x] عميل Linux: بناء ناجح، TestArabicTextLayout 18/18، TestFileSys 16/16، وفحص الحزمة.
+- [x] عميل Windows: بناء ناجح، TestArabicTextLayout 18/18، TestFileSys 16/16، وفحص الحزمة المحمولة.
+- [x] رفع Artifacts للمنصتين.
 
-## عميل Luanti العربي
+ملفات البناء:
+- Linux artifact 18221963050، الحجم 22,733,868 bytes، SHA-256: c25640aa0f9d3ab34327693b52fb1839a53ca12f3d01356919aaa3aab3c331f3. ملف TAR الداخلي 22,845,587 bytes، SHA-256: 12bb3655db946a823dd7c2b8d6150b94c32933dd14cf0702f59d5d7cca0de174.
+- Windows artifact 18221728032، الحجم 20,683,460 bytes، SHA-256: 6d182bb2e88b8256fd38d54abd622d44bbc3a0e3ecc02c0b52dce696eed0cb23. ملف ZIP الداخلي 20,794,285 bytes، SHA-256: f3d68115b181d6d077bcf08758a4a74d273ceeb3d6c2ea24fd34bdafa39a61bc.
+- Translation artifact 18221389194، الحجم 218,039 bytes. ملف ZIP الداخلي SHA-256: 56014c90aea4c6f0ff7981f5009beadb6617531470ff63f37f1d6fc09e73083a ويطابق ملف .sha256.
 
-آخر دليل CI سابق قبل هذه الدفعة هو Run #119، حيث نجح بناء Windows وLinux، واختبار TestArabicTextLayout (18/18) وTestFileSys (16/16) على النظامين، بالإضافة إلى اختبار نقل ملف تعريف Windows داخل CI. تضيف هذه الدفعة حزمة الترجمة إلى Workflow المحرك، وتزيل الشجرة القديمة؛ لذلك يجب تشغيل CI جديد قبل نشر v1.0.0.
+تم فحص محتويات حزمتَي النظامين بعد تنزيلهما. يحتوي Linux على bin/luanti وخط Noto Sans Arabic وترخيصه. ويحتوي Windows على bin/luanti.exe وخط Noto Sans Arabic وترخيصه وملفات الواجهة العربية.
 
-## تنظيف المستودع
+## دفعة دليل التثبيت النهائية
 
-- إزالة مجلد luanti/5.17.0/ بالكامل لأنه نسخة مرجعية/تشغيل قديمة لا تحتوي دعم العربية الأصلي، ولا ينبغي خلطه بعميل البناء الحالي.
-- إزالة ENABLE_ARABIC_LANGUAGE.ps1 و.bat واختبارهما، إذ لم تعد رقعة اللغة المنفصلة مطلوبة.
-- إزالة MO bridge القديم من package builder.
-- إزالة Workflow القديم الذي كان ينشر v7 تجريبياً وحده، وإضافة مهمة حزمة الترجمة إلى Workflow المحرك الموحد.
-- الحفاظ على luanti/code والملفات المصدرية PO وملفات التراخيص والخطوط والاختبارات.
+تحديث مولّد tools/build_tr_package.py جاهز في دفعة التوثيق التالية، ليولّد INSTALL_ARABIC.txt بخطوات واضحة لتنزيل العميل، واختيار العربية، وتثبيت Mineclonia، ودمج mods، ثم التحديث والإزالة. يجب إعادة بناء حزمة الترجمة وفحص الملف المولد داخل Artifact بعد اعتماد هذا التحديث.
 
-## بوابات الإصدار
+## بوابات النشر المتبقية
 
-- [ ] فحوص كتالوجات PO/TR وLua تنجح.
-- [ ] بناء Windows ينجح مع 18/18 Arabic layout و16/16 FileSys.
-- [ ] بناء Linux ينجح مع 18/18 Arabic layout و16/16 FileSys.
-- [ ] اختبار Windows package smoke لملف المستخدم المحمول ينجح.
-- [ ] حزمة Mineclonia تتولد وفيها 162 TR وPO واحد، وتطابق كل مخرجات TR مصادر PO.
-- [ ] ينجح Release job على main ويحمّل ملفات الأنظمة والترجمة وchecksums.
-- [ ] تحديث main محلياً والتحقق من release URL بعد النشر.
+- [x] اكتمال بناء Windows وLinux واختباراتهما وتغليفهما على HEAD c240da7.
+- [x] اجتياز PR check الحالي على HEAD c240da7.
+- [ ] اعتماد تحديث دليل التثبيت المولد وفحص Artifact الترجمة الجديد في PR check تالٍ.
+- [ ] دمج Pull Request #1 إلى main بعد نجاح الفحص الأخير.
+- [ ] نجاح Workflow النشر على main وإنشاء Release موحد بالعميلين وحزمة الترجمة وملفات SHA-256.
+- [ ] التحقق من أصول Release وروابطها.
+- [ ] تحديث النسخة المحلية في D:\MyApps\Mineclonia-Arabic fast-forward فقط.
 
-لا يُعلن إصدار Release مكتملاً قبل أن يثبت GitHub Actions جميع هذه البوابات.
+## حالة نسخة العمل المحلية
 
-
-## 2026-12-30 — Unified CI evidence, Run #124
-
-Run #124 / 52699417173 on HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277:
-- [x] catalog validation, gettext/msgfmt and Lua parsing.
-- [x] Mineclonia translation package: 162 TR + 1 PO, 5,018 translated entries, checksum verified.
-- [x] Linux native client build.
-- [x] Linux Arabic text-layout tests: 18/18.
-- [x] Linux filesystem tests: 16/16.
-- [x] Linux package verification and upload. Artifact ID 18220855636; SHA-256 85e3ddb45eef113b577df998c1ed0d063f1262baf313eadccc8a494e2004abbe.
-- [ ] Windows native client build, Arabic 18/18, FileSys 16/16, package verification and upload. Job 163095188296 is still at vcpkg manifest dependency installation.
-
-Run #125 / 52699424645 is the PR validation on the same commit: catalog and translation package passed; Linux moved into Build client; Windows remained in vcpkg install.
-
-The final documentation and workflow narrative are prepared as commit e126b8a4a966551793b3e1618370839e25958b91 but have not been pushed yet; this avoids interrupting the existing runs. Stable Release and main merge remain pending the final PR CI on that documentation commit and a successful Windows build.
+تم الوصول إلى الجهاز والتحقق من أن D:\MyApps\Mineclonia-Arabic نظيف وعلى main عند a738a6b. لم يتم تعديل مجلد المشروع محلياً، ولم يتم لمس D:\Programs\Luanti Portable Test أو عوالم اللعب. تُنفذ المزامنة بعد دمج الإصدار والتحقق من Release.

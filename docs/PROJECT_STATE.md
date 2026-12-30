@@ -565,3 +565,21 @@ Run #124 / 52699417173 على HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277:
 Run #125 / 52699424645 هو PR check على نفس HEAD: sanity/catalog/translation-package success؛ Linux بدأ Build client؛ Windows ما زال في Install manifest dependencies.
 
 لم يُنشر Release ولم يُدمج PR بعد. يجب إكمال Windows على الرأس النهائي ثم PR check بعد commit التوثيق الأخير، وبعدها الدمج إلى main وترك main push يشغّل Release job.
+
+
+## 2026-12-30 — دمج المشروع وتشغيل Release رقم #127
+
+تم دمج Pull Request #1 بنجاح في main. رأس الدمج: 8b85140ed73b509e0e7f1fe0bd8ed22a50e25220، وأصبح هذا هو الفرع الأساسي للمشروع.
+
+Run #126 / 52705087944 على فرع PR قبل الدمج نجح كاملاً:
+- بناء Windows وLinux.
+- TestArabicTextLayout: 18/18 في النظامين.
+- TestFileSys: 16/16 في النظامين.
+- فحص الحزم المحمولة ورفع Artifacts.
+- التحقق من حزمة الترجمة: 162 TR + 1 PO، 5,018 رسالة، وSHA-256 مطابق.
+
+بعد الدمج بدأ Run #127 / 52706995635 على main. فحوص catalog وLua وحزمة الترجمة نجحت. Windows وLinux ما زالا في مرحلة تثبيت اعتماديات vcpkg عند آخر فحص، ولذلك لم ينشر Release بعد.
+
+تم إعداد تحديث لاحق لمولّد tools/build_tr_package.py حتى يكون ملف INSTALL_ARABIC.txt داخل حزمة الترجمة دليلاً موجهاً للاعب: تنزيل العميل، اختيار العربية، تثبيت Mineclonia، دمج mods، والتحديث أو الإزالة. سيضاف هذا التحديث إلى main في commit لاحق مع إعادة بناء وتحقق جديدين قبل اعتماد الإصدار النهائي.
+
+حالة جهاز المستخدم: مجلد D:\MyApps\Mineclonia-Arabic كان نظيفاً على main عند الرأس السابق a738a6b أثناء الفحص المحلي. لم تُحدّث النسخة المحلية بعد، ولم يتم لمس D:\Programs\Luanti Portable Test أو عوالم اللعب.

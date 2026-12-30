@@ -755,3 +755,12 @@ The Linux job 163095188338 completed successfully:
 Translation artifact ID 18218977772 was downloaded and inspected. Its nested ZIP contains 162 TR catalogs, one native PO, manifest/install notes, 5,018 translated entries; SHA-256 e16165ce4b08a19568fdc2ea4fd987f38e04d1de59b2ac41c6b3f2bb8d501b7e matches the supplied checksum.
 
 Windows job 163095188296 remained in vcpkg manifest dependency installation when this entry was written. No Windows configure/build/test/package result is claimed yet. Run #125 / 52699424645 (PR) passed catalog and translation jobs; Linux was in client build and Windows in vcpkg install at the last poll.
+
+
+## 2026-12-30 — دمج PR #1 وبدء الإصدار الرئيسي
+
+تم دمج Pull Request #1 في main عند commit 8b85140ed73b509e0e7f1fe0bd8ed22a50e25220.
+
+Run #126 أثبت نجاح Windows وLinux، واختبارات العربية 18/18 وFileSys 16/16 على النظامين، كما تم فحص الحزمتين المرفوعتين ومحتوياتهما. بدأ بعد الدمج Run #127 / 52706995635 على main؛ فحوص المصدر والترجمة اجتازت بنجاح، وبناء النظامين لا يزال في vcpkg dependency installation عند آخر فحص. وظيفة Release تنتظر نجاح النظامين.
+
+أعددت متابعة أخيرة لمولّد ملف INSTALL_ARABIC.txt حتى يكون دليل اللاعب المرفق داخل ZIP إيجابياً ومباشراً ويشرح تنزيل العميل واختيار العربية وتثبيت Mineclonia ودمج mods وتحديث الحزمة أو إزالتها. سيُعتمد هذا التحديث على main في commit لاحق، ثم سيعاد البناء والتحقق من النص المولد داخل Artifact النهائي.
