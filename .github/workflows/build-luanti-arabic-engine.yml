@@ -812,7 +812,7 @@ jobs:
           find release -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
       - name: Publish stable GitHub Release
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
