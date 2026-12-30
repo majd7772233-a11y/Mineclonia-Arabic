@@ -39,21 +39,25 @@
 - [x] تشغيل Linux executable من الحزمة المستخرجة والتحقق من الإصدار وldd.
 - [x] تشغيل TestArabicTextLayout من Linux package نفسه: 17/17، صفر إخفاقات.
 
-## P3 — Windows user verification
+## P3 — قبول Windows بعد الإطلاق (الحزمة الحالية v1.0.0)
 
-- [ ] تسليم واختبار Windows artifact 13941743588 كحزمة كاملة.
-- [ ] فتح القائمة الرئيسية وSettings > Language واختيار العربية.
-- [ ] فحص Lua parser errors وSHA-256 warnings في سجل مستخدم جديد.
-- [ ] إصلاح أي مشكلة باقية من log جديد وسياق المصدر، لا بتعطيل التحذيرات.
+هذه البنود تخص التشغيل اليدوي على جهاز حقيقي، وليست دليلاً على فشل حزمة CI أو سبباً لحجب الإصدار المنشور.
 
-## P4 — Real-client interaction and rendering
+- [ ] تنزيل حزمة Windows x64 من صفحة الإصدار v1.0.0 وتشغيلها من مجلد جديد مستقل.
+- [ ] فتح القائمة واختيار Settings > Language > Arabic ثم تشغيل Mineclonia.
+- [ ] فحص سجل تشغيل جديد بحثاً عن أخطاء Lua أو تحذيرات SHA-256 غير المتوقعة.
+- [ ] إنشاء عالم وحفظ الإعدادات وفحص السجلات واللقطات والموارد المؤقتة.
+- [ ] التأكد من عدم الكتابة غير المقصودة إلى ملف المستخدم القديم، وتجربة مجلد على قرص غير النظام إن أمكن.
+- [ ] تسجيل النتيجة الفعلية أو إرفاق log/screenshot بعد إزالة أي بيانات خاصة.
 
-- [ ] Clipboard copy/cut/paste round-trip.
-- [ ] Mouse drag وShift selection.
+## P4 — توسيع اختبارات التفاعل والرسم بعد الإصدار الأول
+
+- [ ] Clipboard copy/cut/paste round-trip للنص العربي والمختلط.
+- [ ] Mouse drag وShift selection عبر المقاطع ثنائية الاتجاه.
 - [ ] Ctrl+Left/Right وCtrl+Backspace/Delete للنص المختلط.
-- [ ] clipping/shadows/centering/alignment/scrolling.
+- [ ] clipping/shadows/centering/alignment/scrolling في العناصر ذات الأبعاد الثابتة.
 - [ ] fallback glyphs وemoji وsupplementary Unicode وcombining marks.
-- [ ] Android بعد استقرار Desktop.
+- [ ] Android مؤجل وخارج نطاق v1.0.0؛ لا يُعلن دعمه حتى تتوفر اعتماديات Raqm/HarfBuzz/FriBidi وبناء واختبارات وحزمة مخصصة له.
 
 ## Definition of Done — stable release v1.0.0
 
