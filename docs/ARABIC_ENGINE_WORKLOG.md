@@ -728,3 +728,30 @@ Correction:
 - Update the success message to describe the single-source check.
 
 PR #1 Run #122 / 52698847155: source/catalog checks passed, PO/gettext passed, the translation-package job passed and uploaded its artifact; catalog-validation failed solely at this stale required-directory check. Windows/Linux native builds were correctly skipped because catalog-validation failed. A new PR run is required to validate the correction.
+
+
+## 2026-12-30 — اعتماد أسلوب تقديم المشروع وتقليل CI المكرر
+
+أعيدت كتابة README.md وREADME.en.md بصوت صاحب المشروع وبأسلوب يفتخر بالنتيجة ويعرّف بها، مع التركيز على التشكيل العربي وBiDi وخط Noto Sans Arabic وترجمة Mineclonia وتجربة اللعب. لم تعد المقدمة تسرد تفاصيل تاريخية أو تغييرات صيانة داخلية. جرى تحديث PROJECT_OVERVIEW وملاحظات Release ووصف Pull Request #1 بالأسلوب نفسه.
+
+حُدّث تشغيل Workflow ليبدأ فحص الفرع من Pull Request إلى main فقط، ويقتصر push المباشر على main. بذلك لا يكرر كل commit في فرع العمل بناء Windows/Linux مرتين. Release ما زال محصوراً في main وبعد نجاح Windows وLinux وحزمة الترجمة.
+
+الحالة وقت تدوين هذا المدخل: Run #124 و#125 على HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277 اجتازا catalog validation وLua وtranslation-package؛ وظيفتا Windows وLinux ما زالتا داخل خطوة vcpkg install. لا توجد نتيجة build/test/package حتى انتهاء هاتين الوظيفتين.
+
+
+## 2026-12-30 — Run #124: Linux package and tests verified
+
+On HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277, Run #124 / 52699417173 passed workflow-sanity, catalog-validation, and the Mineclonia translation-package job.
+
+The Linux job 163095188338 completed successfully:
+- CMake configure and native client build passed.
+- TestArabicTextLayout: 18/18, zero failed tests.
+- TestFileSys: 16/16, zero failed tests.
+- Install/package verification and upload passed.
+- Artifact ID 18220855636, 22,739,311 bytes, SHA-256 85e3ddb45eef113b577df998c1ed0d063f1262baf313eadccc8a494e2004abbe.
+- Inner tar.gz: 22,846,584 bytes, SHA-256 531af0911f4d1f066c55972ce55a1d73ccf29cb42428134cefbac36d0b173503.
+- Inspected the TAR inventory: 643 entries; bin/luanti, builtin/common/settings/dlg_settings.lua, Noto Sans Arabic font and OFL license are present.
+
+Translation artifact ID 18218977772 was downloaded and inspected. Its nested ZIP contains 162 TR catalogs, one native PO, manifest/install notes, 5,018 translated entries; SHA-256 e16165ce4b08a19568fdc2ea4fd987f38e04d1de59b2ac41c6b3f2bb8d501b7e matches the supplied checksum.
+
+Windows job 163095188296 remained in vcpkg manifest dependency installation when this entry was written. No Windows configure/build/test/package result is claimed yet. Run #125 / 52699424645 (PR) passed catalog and translation jobs; Linux was in client build and Windows in vcpkg install at the last poll.

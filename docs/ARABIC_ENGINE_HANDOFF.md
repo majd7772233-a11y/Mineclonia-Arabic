@@ -295,3 +295,36 @@ PO refinements in this batch: White Concrete Stairs -> درج خرساني أب�
 Run #122 / 52698847155 passed the translation-package job, built the 163-module/5,018-entry Mineclonia translation ZIP, and passed Luanti builtin/gettext checks. The catalog-validation job failed because tools/validate_lua_syntax.py still listed the deleted luanti/5.17.0/builtin as a required root. No Lua parse error was reported.
 
 The validator is corrected to inspect only luanti/code/builtin. Retain the Arabic language-entry comma assertion. A new PR run must pass catalog-validation before Windows and Linux build jobs can start.
+
+
+## Handoff — public presentation and single PR CI path
+
+The public README pair and project overview now present Mineclonia Arabic in the creator's first-person voice: the Arabic experience, engine-level shaping and BiDi, Noto Sans Arabic, translation scope, hands-on playtesting, and install steps. The release notes and PR #1 description use the same product-focused style. They do not recount historical cleanup decisions.
+
+The engine workflow now runs branch validation through pull_request to main. Push-triggered build/release is limited to main, preventing duplicate full builds for the same feature-branch commit. The stable release job remains main-only and requires Linux, Windows and translation-package success.
+
+Starting head at preparation: 3dbb6a36f1c2a63899f3759a860dff6781532277.
+Runs #124 (push, previous trigger configuration) and #125 (PR) both passed catalog and translation-package jobs; Windows/Linux remained in vcpkg manifest installation when last checked. Do not merge until current PR check has completed successfully.
+
+Prepared documentation to commit together: README.md, README.en.md, docs/PROJECT_OVERVIEW.md, docs/BUILD_TESTING.md, docs/PROJECT_STATE.md, docs/ARABIC_ENGINE_WORKLOG.md, docs/ARABIC_ENGINE_HANDOFF.md, and the updated engine workflow.
+
+
+## Current handoff — Run #124 Linux verified; Windows dependency install pending
+
+Run #124 / 52699417173 on 3dbb6a36f1c2a63899f3759a860dff6781532277:
+- sanity, catalog validation, and translation-package jobs passed.
+- Linux job 163095188338 passed configure/build, TestArabicTextLayout 18/18, TestFileSys 16/16, package checks, and artifact upload.
+- Linux artifact 18220855636: SHA-256 85e3ddb45eef113b577df998c1ed0d063f1262baf313eadccc8a494e2004abbe. Inner TAR SHA-256 531af0911f4d1f066c55972ce55a1d73ccf29cb42428134cefbac36d0b173503.
+- Translation artifact 18218977772 is verified; nested translation ZIP SHA-256 e16165ce4b08a19568fdc2ea4fd987f38e04d1de59b2ac41c6b3f2bb8d501b7e.
+
+Windows job 163095188296 was still inside Install manifest dependencies. Do not claim it has reached CMake or test execution. Run #125 / 52699424645 also has Windows in vcpkg install and Linux in Build client.
+
+Prepared but not yet pushed documentation commit: e126b8a4a966551793b3e1618370839e25958b91 (parent 3dbb6a36f1c2a63899f3759a860dff6781532277). It contains the polished Arabic/English README, project overview, release narrative, main-only push trigger, and updated build/testing docs.
+
+Next sequence:
+1. Wait until Run #124 Windows vcpkg install completes and its binary cache save step succeeds.
+2. Update work/arabic-engine-support to commit e126b8a4a966551793b3e1618370839e25958b91 using expected_sha=3dbb6a36f1c2a63899f3759a860dff6781532277; push triggers only PR validation because the new workflow limits push to main.
+3. Let the new PR run finish and require Windows+Linux+translation-package success.
+4. Merge PR #1 into main with expected_head_sha for the tested commit.
+5. Confirm main push run publishes stable release assets and SHA checksums.
+6. Fast-forward the clean local checkout D:\MyApps\Mineclonia-Arabic to main; leave D:\Programs\Luanti Portable Test and user worlds untouched.

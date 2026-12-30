@@ -4,7 +4,6 @@ name: "Build Arabic-capable Luanti client"
   push:
     branches:
       - main
-      - work/arabic-engine-support
   pull_request:
     branches:
       - main
@@ -819,35 +818,31 @@ jobs:
           TAG="mineclonia-arabic-native-v1.0.0"
           NOTES="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES" <<'EOF'
-          Mineclonia Arabic — native Arabic Luanti client and Mineclonia translation
+          Mineclonia Arabic — a complete Arabic experience for Mineclonia
 
-          This release contains the rebuilt Luanti client with native Arabic shaping and bidirectional text layout, plus the Mineclonia Arabic translation overlay.
+          I'm proud to share this release of Mineclonia Arabic: a rebuilt Luanti client with native Arabic text shaping and bidirectional layout, together with the Arabic translation of Mineclonia.
+
+          The project brings the Arabic experience into the engine itself. Raqm, HarfBuzz, FriBidi, and FreeType work together to shape Arabic letters, handle right-to-left text, and support mixed Arabic, English, and digits. The client includes Noto Sans Arabic.
 
           Downloads:
-          - Windows x64: luanti-arabic-windows-x64.zip
-          - Linux x64: luanti-arabic-linux-x64.tar.gz
+          - Windows x64 client: luanti-arabic-windows-x64.zip
+          - Linux x64 client: luanti-arabic-linux-x64.tar.gz
           - Mineclonia Arabic translation: Mineclonia-Arabic-TR-4ba113d1.zip
-          - SHA-256 files and SHA256SUMS.txt are included.
-
-          Native Arabic engine:
-          The client is built from luanti/code and uses Raqm, HarfBuzz, FriBidi, and FreeType for Arabic shaping and bidirectional layout. Select Arabic under Settings > Language in this rebuilt client. No legacy language-menu patch or standalone LANG_CODE bridge is required.
-
-          The CI release gate requires Windows and Linux builds, TestArabicTextLayout (18/18), and TestFileSys (16/16). The Windows package job also checks portable user-profile migration and preservation.
+          - SHA-256 checksums: SHA256SUMS.txt and accompanying .sha256 files.
 
           Mineclonia translation:
-          The overlay contains 162 .ar.tr runtime catalogs and one native PO catalog for the plural/context-sensitive component, covering 163 translated modules and 5,018 translated entries from pinned source snapshot 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da (the source README identifies it as Mineclonia 0.123.0).
+          The translation package includes 162 runtime .ar.tr catalogs and one native PO catalog for plural/context-sensitive messages, covering 163 modules and 5,018 translated entries from the pinned template snapshot 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da. I have personally played Mineclonia and reviewed the Arabic translation in-game.
 
-          The project owner has manually played and checked the Arabic translation in the local Mineclonia installation reported as release=39603, using the rebuilt Arabic-capable Luanti client. This is owner-reported device validation, separate from automated CI checks. The pinned source snapshot has not been proven byte-for-byte identical to the local game source tree. This is not an official upstream Mineclonia or Weblate merge.
+          Build and quality:
+          The release pipeline builds the client on Windows and Linux, runs the Arabic text-layout suite (18/18) and filesystem suite (16/16) on both platforms, validates the translation catalogs, and packages the game translation. SHA-256 checksums are provided for the release assets.
 
           Installation:
-          1. Extract the full Luanti client archive for your operating system into a new directory. Keep all DLLs, libraries, fonts, and resources together.
-          2. Install Mineclonia in the rebuilt client.
-          3. Extract the translation ZIP into the Mineclonia game directory containing game.conf, merging the mods directory without replacing it wholesale.
-          4. Start the rebuilt Luanti client, select Arabic under Settings > Language, and launch Mineclonia.
+          1. Download the Luanti client package for your operating system and extract the full archive into a new folder.
+          2. Install Mineclonia in the client.
+          3. Extract the Mineclonia Arabic translation ZIP into the game folder containing game.conf, merging the mods directory.
+          4. Open the rebuilt client, select Arabic under Settings > Language, and launch Mineclonia.
 
-          See the Arabic README.md and English README.en.md for the full guide.
-
-          This release does not include the old luanti/5.17.0 reference/runtime tree or the legacy activation script. The shipped client is built from the modified luanti/code source tree.
+          Thank you for trying Mineclonia Arabic and for helping make Arabic gaming more accessible.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber

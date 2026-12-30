@@ -542,3 +542,26 @@ The local Windows package D:\Programs\Luanti Portable Test and the user's Minecl
 The first unified CI run completed the Mineclonia translation-package job successfully and passed builtin/gettext validation. The Lua syntax step reported one error: the validator still expected luanti/5.17.0/builtin, which had been deleted as requested. It parsed the new source files but failed on the missing legacy path. No Lua syntax defect was reported.
 
 tools/validate_lua_syntax.py is updated to parse only luanti/code/builtin, keeping the Arabic language-entry syntax assertion. Run #122 / 52698847155 did not reach Windows/Linux engine builds because this catalog-validation gate stopped. All build/package/Release claims remain pending the next CI run.
+
+
+## 2026-12-30 — تحديث العرض العام وتقليل تكرار CI
+
+أعيدت صياغة README.md وREADME.en.md بصوت صاحب المشروع وبأسلوب يبرز تجربة Mineclonia العربية والميزات الفعلية للمحرك وجهد الترجمة، مع دليل تثبيت واضح. أصبحت المقدمة عامة ولا تعرض تاريخ تنظيف المستودع أو تفاصيل إصدارات قديمة. حُدّث docs/PROJECT_OVERVIEW.md ووصف Pull Request #1 وملاحظات Release بالنبرة نفسها.
+
+تم تعديل Workflows بحيث يكون تشغيل فرع العمل عبر Pull Request، بينما push إلى main يشغّل بناء النشر النهائي فقط. هذا يمنع تشغيل Windows/Linux مرتين للـcommit نفسه. سيجري توثيق النتيجة النهائية لـCI بعد اكتمال التشغيل الحالي.
+
+رأس فرع العمل المفحوص: 3dbb6a36f1c2a63899f3759a860dff6781532277؛ main: a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d. آخر تشغيلين على هذا الرأس (#124 push و#125 PR) اجتازا catalog/Lua/translation-package؛ Windows وLinux ما زالا في vcpkg manifest install.
+
+
+## 2026-12-30 — نتائج البناء الموحد (Run #124)
+
+Run #124 / 52699417173 على HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277:
+- workflow-sanity: success.
+- catalog-validation: success، بما في ذلك builtin/gettext وmsgfmt وLua parser والتحقق من تسجيل اختبارات C++.
+- translation-package: success؛ artifact ID 18218977772. الحزمة الداخلية تضم 162 ملف TR وملف PO واحداً، و5,018 رسالة، وSHA-256 = e16165ce4b08a19568fdc2ea4fd987f38e04d1de59b2ac41c6b3f2bb8d501b7e. ملف .sha256 يطابق الأرشيف.
+- Linux job 163095188338: success. TestArabicTextLayout 18/18، TestFileSys 16/16، CMake build/package/ldd/upload success. Artifact ID 18220855636، size 22,739,311 bytes، SHA-256 = 85e3ddb45eef113b577df998c1ed0d063f1262baf313eadccc8a494e2004abbe. ملف Linux TAR الداخلي size 22,846,584 bytes، SHA-256 = 531af0911f4d1f066c55972ce55a1d73ccf29cb42428134cefbac36d0b173503.
+- Windows job 163095188296 ما زال داخل Install manifest dependencies، ولم يصل إلى Configure/Build/Tests/Package بعد.
+
+Run #125 / 52699424645 هو PR check على نفس HEAD: sanity/catalog/translation-package success؛ Linux بدأ Build client؛ Windows ما زال في Install manifest dependencies.
+
+لم يُنشر Release ولم يُدمج PR بعد. يجب إكمال Windows على الرأس النهائي ثم PR check بعد commit التوثيق الأخير، وبعدها الدمج إلى main وترك main push يشغّل Release job.

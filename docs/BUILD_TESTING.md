@@ -29,7 +29,7 @@ Lua validator يفحص ملفات Lua المدمجة داخل مصدر luanti/co
 - actionlint إن توفر.
 - bash -n لكل run blocks الخاصة بـBash.
 - مراجعة PowerShell syntax وexit codes وشروط Select-String.
-- التأكد من أربع Jobs فقط مرة واحدة.
+- التأكد من وجود ست Jobs فريدة: sanity وcatalog validation وLinux وWindows وحزمة الترجمة وRelease.
 - التأكد من cache restore/save لكل منصة وبقاء cancel-in-progress=true.
 - مراجعة الشروط المتسلسلة Configure/Build/Tests/Package ورفع Artifact.
 

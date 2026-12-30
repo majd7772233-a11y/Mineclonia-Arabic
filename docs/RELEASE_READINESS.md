@@ -42,3 +42,19 @@
 - [ ] تحديث main محلياً والتحقق من release URL بعد النشر.
 
 لا يُعلن إصدار Release مكتملاً قبل أن يثبت GitHub Actions جميع هذه البوابات.
+
+
+## 2026-12-30 — Unified CI evidence, Run #124
+
+Run #124 / 52699417173 on HEAD 3dbb6a36f1c2a63899f3759a860dff6781532277:
+- [x] catalog validation, gettext/msgfmt and Lua parsing.
+- [x] Mineclonia translation package: 162 TR + 1 PO, 5,018 translated entries, checksum verified.
+- [x] Linux native client build.
+- [x] Linux Arabic text-layout tests: 18/18.
+- [x] Linux filesystem tests: 16/16.
+- [x] Linux package verification and upload. Artifact ID 18220855636; SHA-256 85e3ddb45eef113b577df998c1ed0d063f1262baf313eadccc8a494e2004abbe.
+- [ ] Windows native client build, Arabic 18/18, FileSys 16/16, package verification and upload. Job 163095188296 is still at vcpkg manifest dependency installation.
+
+Run #125 / 52699424645 is the PR validation on the same commit: catalog and translation package passed; Linux moved into Build client; Windows remained in vcpkg install.
+
+The final documentation and workflow narrative are prepared as commit e126b8a4a966551793b3e1618370839e25958b91 but have not been pushed yet; this avoids interrupting the existing runs. Stable Release and main merge remain pending the final PR CI on that documentation commit and a successful Windows build.
