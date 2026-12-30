@@ -266,3 +266,8 @@ Starting refs: work/arabic-engine-support at 0140bb03005fb94c313f06a5e5e156d2891
 Last recorded engine CI remains Run #119 / 43428203852. It passed Windows and Linux builds, TestArabicTextLayout 18/18, TestFileSys 16/16, and package upload. This documentation/hygiene batch does not have a new CI run.
 
 **Next actual work:** once the Windows device is online, inspect the local checkout and the ready-made Luanti Portable Test directory against this repository state. Then run the packaged client and record the visual acceptance cases in docs/RELEASE_READINESS.md. Do not claim full public-release readiness until GUI acceptance, runtime translation testing, and translation-license provenance are resolved.
+
+
+## File map and licensing notice follow-up — 2026-12-30
+
+docs/FILE_MAP.md now lists the new bilingual README and release-preparation files. THIRD_PARTY_NOTICES.md correctly distinguishes the engine source COPYING.LESSER notice from the media/attribution inventory in LICENSE.txt. This is documentation-only and does not change the prior Run #119 evidence or the remaining manual Windows acceptance steps.

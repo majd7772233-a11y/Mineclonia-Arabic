@@ -498,3 +498,8 @@ CI now proves both platforms compile the shared-baseline implementation and the 
 - القبول البصري الفعلي على Windows وحسم ترخيص نصوص الترجمة العربية ما زالا من متطلبات الإصدار.
 
 راجع docs/RELEASE_READINESS.md لقائمة ما تبقى.
+
+
+## Documentation index and license wording follow-up — 2026-12-30
+
+docs/FILE_MAP.md now indexes the bilingual README pair, the third-party notices, release-readiness record, and root .gitignore. The licensing notice distinguishes luanti/code/COPYING.LESSER (engine source-code notice) from luanti/code/LICENSE.txt (media and attribution inventory). This follow-up is documentation-only; no code, catalogs, binaries, or workflows changed. Latest CI evidence remains Run #119 / 43428203852.

@@ -121,3 +121,14 @@ Run #118 is required to validate the new branch head again.
 - `luanti/code/src/irrlicht_changes/CGUITTFont.h/.cpp`: common baseline, fallback-aware line height, raster placement and FreeType metric sizing.
 - `luanti/code/src/unittest/test_arabic_text_layout.cpp`: Arimo + Noto mixed Latin/Arabic/digit raster-bound regression.
 - `.github/workflows/build-luanti-arabic-engine.yml`: 18/18 Arabic regression gates on Linux and Windows.
+
+
+## Public documentation and release preparation
+
+| File | Purpose |
+|---|---|
+| README.md | Arabic installation and project guide |
+| README.en.md | English installation and project guide |
+| THIRD_PARTY_NOTICES.md | Third-party licensing inventory and redistribution cautions |
+| docs/RELEASE_READINESS.md | Cleanup decisions and remaining public-release gates |
+| .gitignore | Scoped exclusions for generated build/cache/runtime data |

@@ -16,12 +16,12 @@ The Arabic PO files are translation data derived from upstream Mineclonia messag
 ## Luanti engine source and assets
 
 The modified engine source is under luanti/code. Preserve its upstream license and attribution files, especially:
-- luanti/code/LICENSE.txt
-- luanti/code/COPYING.LESSER
-- luanti/code/README.md
+- luanti/code/COPYING.LESSER — source-code license notice (GNU LGPL version 2.1 or later).
+- luanti/code/LICENSE.txt — license and attribution inventory for Luanti textures and sounds.
+- luanti/code/README.md — project and build information.
 - license and attribution files inside luanti/code/lib, luanti/code/irr, and other bundled components.
 
-The Luanti source license file identifies the engine source under GNU LGPL version 2.1 or later. It also lists separate terms and attributions for textures, sounds, fonts, and embedded libraries. Read the complete source license files before redistributing modified binaries or source bundles.
+The engine source license and the media/asset notices are separate. Read the complete source license files before redistributing modified binaries or source bundles.
 
 ## Fonts
 

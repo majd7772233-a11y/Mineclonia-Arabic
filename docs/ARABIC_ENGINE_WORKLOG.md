@@ -679,3 +679,10 @@ All Mineclonia PO files, Luanti source/reference trees, English templates, MO/TR
 - Desktop Commander device was offline; local checkout and portable-package verification are outstanding.
 - Translation v7 remains a pre-release; its manifest reports runtime_tested=false, and local release=39603 has not been matched to the pinned source snapshot.
 - Real Windows GUI acceptance and translation licensing provenance remain release gates.
+
+
+## 2026-12-30 — File map and license notice correction
+
+Updated docs/FILE_MAP.md to include the bilingual public guides, licensing inventory, release-readiness record, and .gitignore. Corrected THIRD_PARTY_NOTICES.md to identify COPYING.LESSER as the engine source license notice and LICENSE.txt as the separate Luanti media/attribution inventory.
+
+No source, translation catalog, runtime resource, or workflow changed. No new CI was run. The last recorded CI remains Run #119 / 43428203852.
