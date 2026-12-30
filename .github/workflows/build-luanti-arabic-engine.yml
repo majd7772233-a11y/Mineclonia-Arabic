@@ -801,6 +801,8 @@ jobs:
           test -n "$SHA" && test -s "$SHA"
           cp "$ZIP" release/
           cp "$SHA" release/
+          cp release/linux/luanti-arabic-linux-x64.tar.gz release/
+          cp release/windows/luanti-arabic-windows-x64.zip release/
           (
             cd release
             sha256sum luanti-arabic-linux-x64.tar.gz luanti-arabic-windows-x64.zip "$(basename "$ZIP")" > SHA256SUMS.txt
