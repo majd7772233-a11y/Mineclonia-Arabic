@@ -1,55 +1,101 @@
 from __future__ import annotations
+
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from package_vcpkg_licenses import collect_licenses
+
+from package_vcpkg_licenses import copy_package_notices
 
 
 class PackageVcpkgLicensesTests(unittest.TestCase):
-    def test_collects_required_notices_and_hash_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            installed = root / "installed"
-            for port in ("libraqm", "harfbuzz", "fribidi", "freetype"):
-                folder = installed / "share" / port
-                folder.mkdir(parents=True)
-                (folder / "copyright").write_text(f"Copyright notice for {port}\n", encoding="utf-8")
-            output = root / "package" / "doc" / "third-party" / "vcpkg"
-            manifest = collect_licenses(
-                installed, output, "x64-windows",
-                required_ports=("libraqm", "harfbuzz", "fribidi", "freetype"),
-                fail_on_missing=True,
-            )
-            self.assertEqual(manifest["ports_with_notices"], 4)
-            self.assertEqual(manifest["missing_notice_ports"], [])
-            self.assertTrue((output / "libraqm" / "copyright").is_file())
-            saved = json.loads((output / "MANIFEST.json").read_text(encoding="utf-8"))
-            self.assertEqual(saved["triplet"], "x64-windows")
-            self.assertEqual(len(saved["files"]), 4)
-            self.assertEqual(len(saved["files"][0]["sha256"]), 64)
+    def write_package(
+        self, installed: Path, info: Path, triplet: str, package: str,
+        files: dict[str, str],
+    ) -> None:
+        entries = []
+        for relative, content in files.items():
+            target = installed / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+            entries.append(relative)
+        info.mkdir(parents=True, exist_ok=True)
+        (info / f"{package}_1.0.0_{triplet}.list").write_text(
+            "\n".join(entries) + "\n", encoding="utf-8"
+        )
 
-    def test_fails_when_an_installed_port_has_no_notice(self) -> None:
+    def test_collects_actual_package_notices_and_ignores_share_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            installed = root / "installed"
-            (installed / "share" / "libraqm").mkdir(parents=True)
-            (installed / "share" / "harfbuzz").mkdir(parents=True)
-            (installed / "share" / "libraqm" / "copyright").write_text("license\n", encoding="utf-8")
+            installed = root / "vcpkg_installed" / "x64-windows"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            triplet = "x64-windows"
+            required = ("libraqm", "harfbuzz", "fribidi", "freetype")
+            for package in required:
+                self.write_package(
+                    installed, info, triplet, package,
+                    {f"share/{package}/copyright": f"Copyright notice for {package}\n"},
+                )
+
+            # This directory is generated CMake metadata, not an installed vcpkg port.
+            (installed / "share" / "DBus1").mkdir(parents=True)
+            (installed / "share" / "DBus1" / "DBus1Config.cmake").write_text(
+                "# generated package config\n", encoding="utf-8"
+            )
+            (installed / "share" / "doc").mkdir(parents=True)
+            (installed / "share" / "doc" / "README.md").write_text(
+                "generated documentation\n", encoding="utf-8"
+            )
+
+            # One port's installed file list records a license under a helper directory.
+            self.write_package(
+                installed, info, triplet, "gettext-libintl",
+                {"share/intl/copyright": "gettext license notice\n"},
+            )
+
+            output = root / "package" / "doc" / "third-party" / "vcpkg"
+            manifest = copy_package_notices(
+                installed, info, output, triplet,
+                required_ports=required, fail_on_missing=True,
+            )
+            self.assertEqual(manifest["installed_package_count"], 5)
+            self.assertEqual(manifest["packages_with_notices"], 5)
+            self.assertEqual(manifest["packages_missing_notices"], [])
+            self.assertTrue((output / "gettext-libintl" / "intl" / "copyright").is_file())
+            self.assertFalse((output / "DBus1").exists())
+            self.assertFalse((output / "doc").exists())
+            saved = json.loads((output / "MANIFEST.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["triplet"], triplet)
+            self.assertEqual(len(saved["files"]), 5)
+            self.assertTrue(all(len(x["sha256"]) == 64 for x in saved["files"]))
+
+    def test_fails_when_an_installed_package_has_no_notice(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            installed = root / "vcpkg_installed" / "x64-linux"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            self.write_package(
+                installed, info, "x64-linux", "libraqm",
+                {"share/libraqm/usage": "usage information\n"},
+            )
             with self.assertRaisesRegex(RuntimeError, "without a distributable"):
-                collect_licenses(installed, root / "output", "x64-linux",
-                                 required_ports=("libraqm",), fail_on_missing=True)
+                copy_package_notices(
+                    installed, info, root / "output", "x64-linux",
+                    required_ports=("libraqm",), fail_on_missing=True,
+                )
 
     def test_fails_when_a_required_arabic_dependency_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            installed = root / "installed"
-            port = installed / "share" / "libraqm"
-            port.mkdir(parents=True)
-            (port / "copyright").write_text("license\n", encoding="utf-8")
+            installed = root / "vcpkg_installed" / "x64-linux"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            self.write_package(
+                installed, info, "x64-linux", "libraqm",
+                {"share/libraqm/copyright": "libraqm license\n"},
+            )
             with self.assertRaisesRegex(RuntimeError, "required vcpkg notice"):
-                collect_licenses(
-                    installed, root / "output", "x64-linux",
+                copy_package_notices(
+                    installed, info, root / "output", "x64-linux",
                     required_ports=("libraqm", "harfbuzz", "fribidi", "freetype"),
                     fail_on_missing=True,
                 )

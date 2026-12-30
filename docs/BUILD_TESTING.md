@@ -6,7 +6,7 @@
 
 ## متطلبات حزمة العميل
 
-بعد cmake --install، يجمع tools/package_vcpkg_licenses.py إشعارات كل منفذ مثبت في build/vcpkg_installed/<triplet>/share، ويحفظها في:
+بعد cmake --install، يجمع tools/package_vcpkg_licenses.py إشعارات الحزم من ملفّات الملكية المثبتة في build/vcpkg_installed/vcpkg/info/*_<triplet>.list، ثم ينسخ ملفات الترخيص التي تسجلها تلك القوائم من مجلد share الخاص بالـtriplet. هذا يمنع التعامل مع مجلدات CMake وpkg-config المولّدة كمنافذ vcpkg.
 
     doc/third-party/vcpkg/<port>/copyright
 
@@ -18,7 +18,7 @@
 - doc/third-party/lua/COPYRIGHT.
 - تراخيص الخطوط الموجودة في fonts/.
 
-يعمل جامع الإشعارات بوضع --fail-on-missing ويشترط إشعارات libraqm وHarfBuzz وFriBidi وFreeType. أي منفذ vcpkg مثبت بلا ملف إشعار يجعل التغليف يفشل بدلاً من إصدار حزمة ناقصة.
+يعمل جامع الإشعارات بوضع --fail-on-missing ويشترط إشعارات libraqm وHarfBuzz وFriBidi وFreeType، مع التحقق من كل حزمة مثبتة عبر سجل الملفات الرسمي لـvcpkg. أي حزمة مثبتة بلا ملف إشعار يجعل التغليف يفشل بدلاً من إصدار حزمة ناقصة.
 
 ## الفحوص السريعة
 

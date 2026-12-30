@@ -56,3 +56,8 @@ The v1.0.1 packaging workflow is being corrected to include:
 The build fails if an installed vcpkg port has no recognizable notice or if an Arabic shaping dependency (Raqm, HarfBuzz, FriBidi, or FreeType) is missing its notice. The font license files continue to ship under fonts/.
 
 Until v1.0.1 passes both platform packaging gates, do not claim that the v1.0.0 client archives contain the complete licensing inventory. No repository-wide license is created: each upstream file retains its own terms.
+
+
+## vcpkg package inventory source
+
+The v1.0.1 packaging collector enumerates installed ports from the vcpkg installed file manifests under `vcpkg/info/*_<triplet>.list`. It copies only copyright/license files listed as belonging to each installed package, rather than treating every generated subdirectory under `share/` as a package. This keeps CMake package-config and pkg-config metadata directories out of the licensing inventory while retaining a strict missing-notice check for every installed port.

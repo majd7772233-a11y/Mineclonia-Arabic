@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Collect the vcpkg copyright notices needed by the installed client package."""
+"""Collect vcpkg copyright notices from the installed package file manifests."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import shutil
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Iterable
 
-NOTICE_NAMES = ("copyright", "copyright.txt", "license", "license.txt", "copying", "copying.txt", "notice", "notice.txt")
 DEFAULT_REQUIRED_PORTS = ("libraqm", "harfbuzz", "fribidi", "freetype")
+NOTICE_BASE_NAMES = ("copyright", "license", "licence", "copying", "notice")
 
 
 def sha256_file(path: Path) -> str:
@@ -20,117 +21,168 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def find_notice(port_dir: Path) -> Path | None:
-    entries = {item.name.lower(): item for item in port_dir.iterdir()}
-    for name in NOTICE_NAMES:
-        candidate = entries.get(name)
-        if candidate is not None and (candidate.is_file() or candidate.is_dir()):
-            return candidate
-    return None
+def is_notice_name(name: str) -> bool:
+    lowered = name.casefold()
+    return any(lowered == base or lowered.startswith(base + ".") for base in NOTICE_BASE_NAMES)
 
 
-def file_records(root: Path, port_name: str, notice_name: str) -> list[dict[str, object]]:
-    source = root / port_name / notice_name
-    files = [source] if source.is_file() else sorted(p for p in source.rglob("*") if p.is_file())
-    return [
-        {"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size, "sha256": sha256_file(path)}
-        for path in files
-    ]
+def read_package_manifests(info_dir: Path, triplet: str) -> dict[str, list[str]]:
+    suffix = f"_{triplet}.list"
+    manifests = sorted(info_dir.glob(f"*_{triplet}.list"))
+    if not manifests:
+        raise RuntimeError(
+            f"no vcpkg installed-package file manifests matching '*_{triplet}.list' "
+            f"were found under {info_dir}"
+        )
+
+    packages: dict[str, list[str]] = {}
+    for manifest_path in manifests:
+        stem = manifest_path.name[:-len(suffix)]
+        package_name, separator, version = stem.partition("_")
+        if not separator or not package_name or not version:
+            raise RuntimeError(f"unrecognized vcpkg package manifest name: {manifest_path.name}")
+
+        package_paths = packages.setdefault(package_name, [])
+        for raw_line in manifest_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            entry = raw_line.strip().replace("\\", "/")
+            if not entry:
+                continue
+            path = PurePosixPath(entry)
+            if path.is_absolute() or ".." in path.parts:
+                raise RuntimeError(
+                    f"unsafe path in vcpkg manifest {manifest_path.name}: {entry}"
+                )
+            package_paths.append(path.as_posix())
+
+    return packages
 
 
-def collect_licenses(
+def copy_package_notices(
     installed_dir: Path,
+    info_dir: Path,
     output_dir: Path,
     triplet: str,
     required_ports: Iterable[str] = DEFAULT_REQUIRED_PORTS,
     fail_on_missing: bool = True,
 ) -> dict[str, object]:
-    share_dir = installed_dir.resolve() / "share"
+    installed_dir = installed_dir.resolve()
+    share_dir = installed_dir / "share"
     if not share_dir.is_dir():
         raise FileNotFoundError(f"vcpkg share directory was not found: {share_dir}")
-    port_dirs = sorted(p for p in share_dir.iterdir() if p.is_dir())
-    if not port_dirs:
-        raise RuntimeError(f"no installed vcpkg ports were found under: {share_dir}")
-
     if output_dir.exists():
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    copied_ports: list[str] = []
-    missing_ports: list[str] = []
-    records: list[dict[str, object]] = []
-    for port_dir in port_dirs:
-        notice = find_notice(port_dir)
-        if notice is None:
-            missing_ports.append(port_dir.name)
-            continue
-        destination = output_dir / port_dir.name
-        destination.mkdir(parents=True, exist_ok=True)
-        target = destination / notice.name
-        if notice.is_dir():
-            shutil.copytree(notice, target)
-        else:
-            shutil.copy2(notice, target)
-        copied_ports.append(port_dir.name)
-        records.extend(file_records(output_dir, port_dir.name, notice.name))
+    packages = read_package_manifests(info_dir, triplet)
+    copied_packages: list[str] = []
+    missing_packages: list[str] = []
+    file_records: list[dict[str, object]] = []
 
-    required_ports = tuple(required_ports)
-    required_missing = sorted(set(required_ports) - set(copied_ports))
+    for package_name, package_paths in sorted(packages.items()):
+        notice_paths: list[PurePosixPath] = []
+        for entry in sorted(set(package_paths)):
+            path = PurePosixPath(entry)
+            if len(path.parts) < 3 or path.parts[0] != "share":
+                continue
+            if not is_notice_name(path.name):
+                continue
+            source_path = installed_dir.joinpath(*path.parts)
+            if source_path.is_file():
+                notice_paths.append(path)
+
+        if not notice_paths:
+            missing_packages.append(package_name)
+            continue
+
+        copied_any = False
+        for relative in notice_paths:
+            source_path = installed_dir.joinpath(*relative.parts)
+            relative_under_share = PurePosixPath(*relative.parts[1:])
+            target_path = output_dir / package_name / Path(*relative_under_share.parts)
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_path, target_path)
+            copied_any = True
+            file_records.append({
+                "package": package_name,
+                "source_path": relative.as_posix(),
+                "path": target_path.relative_to(output_dir).as_posix(),
+                "bytes": target_path.stat().st_size,
+                "sha256": sha256_file(target_path),
+            })
+        if copied_any:
+            copied_packages.append(package_name)
+
+    required_ports = tuple(sorted(set(required_ports)))
+    required_missing = sorted(set(required_ports) - set(copied_packages))
     manifest: dict[str, object] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "triplet": triplet,
-        "source": f"vcpkg_installed/{triplet}/share/<port>/<copyright-or-license-file>",
-        "installed_port_directories": len(port_dirs),
-        "ports_with_notices": len(copied_ports),
-        "copied_ports": copied_ports,
-        "missing_notice_ports": missing_ports,
-        "required_ports": sorted(set(required_ports)),
+        "source": f"vcpkg_installed/vcpkg/info/*_{triplet}.list + vcpkg_installed/{triplet}/share",
+        "installed_package_count": len(packages),
+        "packages_with_notices": len(copied_packages),
+        "copied_packages": copied_packages,
+        "packages_missing_notices": sorted(missing_packages),
+        "required_ports": list(required_ports),
         "missing_required_ports": required_missing,
-        "files": records,
+        "files": file_records,
     }
     (output_dir / "MANIFEST.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
     readme = (
         "vcpkg third-party notices\n"
         "=========================\n\n"
         f"Triplet: {triplet}\n"
-        f"Installed port folders: {len(port_dirs)}\n"
-        f"Ports with copied notices: {len(copied_ports)}\n\n"
-        "Each port directory contains the copyright/license notice shipped by the same "
-        "vcpkg installation that supplied the client build. Preserve this directory "
-        "when redistributing the client. MANIFEST.json records every copied file and "
-        "its SHA-256 digest.\n\n"
-        f"Missing notice files: {', '.join(missing_ports) if missing_ports else 'none'}.\n"
+        f"Installed packages: {len(packages)}\n"
+        f"Packages with copied notices: {len(copied_packages)}\n\n"
+        "The package list comes from vcpkg's installed file manifests. Only files "
+        "actually owned by an installed package are considered; generated CMake "
+        "and pkg-config metadata folders under share/ are not treated as packages. "
+        "The manifest records each copied notice and its SHA-256 digest.\n\n"
+        f"Packages without a notice: {', '.join(sorted(missing_packages)) if missing_packages else 'none'}.\n"
     )
     (output_dir / "README.md").write_text(readme, encoding="utf-8")
 
     if required_missing:
-        raise RuntimeError("required vcpkg notice(s) missing for: " + ", ".join(required_missing))
-    if fail_on_missing and missing_ports:
         raise RuntimeError(
-            "vcpkg ports without a distributable copyright/license notice: "
-            + ", ".join(missing_ports)
+            "required vcpkg notice(s) missing for: " + ", ".join(required_missing)
         )
-    if not records:
+    if fail_on_missing and missing_packages:
+        raise RuntimeError(
+            "installed vcpkg packages without a distributable copyright/license notice: "
+            + ", ".join(sorted(missing_packages))
+        )
+    if not file_records:
         raise RuntimeError("no vcpkg copyright/license files were copied")
     return manifest
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Copy installed vcpkg port notices into a client package.")
+    parser = argparse.ArgumentParser(
+        description="Copy copyright/license notices for every installed vcpkg package."
+    )
     parser.add_argument("--installed-dir", required=True, type=Path)
+    parser.add_argument("--info-dir", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--triplet", required=True)
     parser.add_argument("--required-port", action="append", default=[])
     parser.add_argument("--fail-on-missing", action="store_true")
     args = parser.parse_args()
+    info_dir = args.info_dir or (args.installed_dir.resolve().parent / "vcpkg" / "info")
     required = args.required_port or list(DEFAULT_REQUIRED_PORTS)
-    result = collect_licenses(
-        args.installed_dir, args.output, args.triplet, required_ports=required,
+    result = copy_package_notices(
+        args.installed_dir,
+        info_dir,
+        args.output,
+        args.triplet,
+        required_ports=required,
         fail_on_missing=args.fail_on_missing,
     )
-    print(f"Packaged {result['ports_with_notices']} vcpkg license notices for {args.triplet}.")
+    print(
+        f"Packaged copyright/license notices for {result['packages_with_notices']} "
+        f"of {result['installed_package_count']} installed {args.triplet} packages."
+    )
     print(f"Notice manifest: {args.output / 'MANIFEST.json'}")
 
 
