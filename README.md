@@ -80,7 +80,7 @@ sha256sum -c SHA256SUMS.txt
 
 ```powershell
 Get-Content ./SHA256SUMS.txt | ForEach-Object {
-    $parts = $_ -split '\\s+', 2
+    $parts = $_ -split '\s+', 2
     $expected = $parts[0].ToLowerInvariant()
     $file = $parts[1].TrimStart('*')
     $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()

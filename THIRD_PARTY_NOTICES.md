@@ -7,7 +7,7 @@ This repository combines a modified Luanti engine, Mineclonia-derived translatio
 - Upstream project: https://codeberg.org/mineclonia/mineclonia
 - Source mirror used for the published translation snapshot: https://github.com/ZenonSeth/mineclonia-mirror
 - Pinned source commit: `4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da`
-- Upstream legal notice: https://github.com/mineclonia/mineclonia/src/branch/main/LEGAL.md
+- Upstream legal notice: https://github.com/ZenonSeth/mineclonia-mirror/blob/4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da/LEGAL.md
 
 The pinned upstream legal notice identifies the Mineclonia source code as GPL-3.0-or-later and explains that individual mods may carry different notices. It also distinguishes source-code licensing from texture, sound, and other media licensing. Review the notice and the relevant mod directory before reusing a particular file.
 
