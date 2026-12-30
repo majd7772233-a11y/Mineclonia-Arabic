@@ -1,3 +1,5 @@
+# خارطة الطريق
+
 ## الحالة الحالية — 2026-12-30
 
 الإصدار المستقر [Mineclonia Arabic v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) منشور. بوابات CI الحالية: Windows/Linux، Arabic layout 18/18، FileSys 16/16، حزمة ترجمة 163 وحدة، وSHA-256 للأصول. أرقام الاختبارات الأقدم في الأقسام التالية تمثل لقطات تاريخية عند وقت تشغيلها.
@@ -6,7 +8,7 @@
 
 ---
 
-# خارطة الطريق
+
 
 ## P0 — CI وLua validator
 

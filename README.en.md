@@ -79,7 +79,7 @@ sha256sum -c SHA256SUMS.txt
 On Windows PowerShell:
 
 ```powershell
-Get-Content .\\SHA256SUMS.txt | ForEach-Object {
+Get-Content ./SHA256SUMS.txt | ForEach-Object {
     $parts = $_ -split '\\s+', 2
     $expected = $parts[0].ToLowerInvariant()
     $file = $parts[1].TrimStart('*')
