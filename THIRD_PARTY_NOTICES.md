@@ -1,6 +1,6 @@
 # Third-party notices and licensing
 
-This repository combines Mineclonia translation data, a modified Luanti engine source tree, reference/runtime files, and third-party fonts and assets. **Do not assume that one license applies to every file in this repository.**
+This repository combines Mineclonia translation data, a modified Luanti engine source tree, and third-party fonts and assets. **Do not assume that one license applies to every file in this repository.**
 
 ## Mineclonia source and translation templates
 
@@ -30,12 +30,13 @@ The engine source license and the media/asset notices are separate. Read the com
 
 Do not remove font notices when packaging the engine.
 
-## Runtime reference tree
-
-The luanti/5.17.0 tree contains executables, DLLs, fonts, locale catalogs, built-in scripts, and other resources. Its contents may have different upstream licenses. Retain the corresponding notices and do not redistribute this tree as though all included files were authored by this project.
-
 ## Project-level license status
 
 No repository-wide LICENSE file is added by this cleanup. The repository includes multiple upstream works and translation content whose license provenance must be resolved before selecting a single license for the combined repository. Add a future root-level license only after the project's original contributions and all included third-party components have been reviewed.
 
 This notice is an inventory aid, not legal advice. The upstream license files remain authoritative.
+
+
+## Removed legacy Luanti bundle
+
+The old luanti/5.17.0 reference/runtime tree was removed because it did not contain native Arabic shaping and was not the source used for the current rebuilt client. The distributable client is built from luanti/code. Its third-party notices, font licenses, and library licenses remain in the source tree and in the platform packages.

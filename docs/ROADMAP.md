@@ -238,3 +238,18 @@ Do not call the display issue resolved until the fresh Windows build passes CI a
 - Linux Artifact 14037439127: 22,739,780 bytes; SHA-256 546ff3ccd3a4e2bd65dece1e1793ef9412745f0e18d7ffb1451b55a16aa4dc4f.
 
 The shared-baseline correction is CI-verified. Actual Windows GUI acceptance remains: short labels, inventory components, progress/loading text, and mixed Arabic/English/digits on the same line. If any fixed-size widget still clips, investigate its rectangle and clipping owner before any further global metric change.
+
+
+## 2026-12-30 — Native Arabic Luanti release and legacy bundle removal
+
+The project now treats the rebuilt Luanti client as the supported Arabic engine. The old luanti/5.17.0 runtime tree, helper activation patch, MO bridge, helper tests, and standalone translation prerelease workflow are removed. The sole source is luanti/code.
+
+The owner's manual Mineclonia test on local release=39603 is recorded in the translation manifest and public guide. The pinned template snapshot remains 0.123.0 and its exact source-tree equivalence to the local release is not claimed.
+
+Release pipeline:
+1. Validate engine catalogs, gettext and Lua.
+2. Build/test/package Windows x64 and Linux x64; require Arabic 18/18 and FileSys 16/16.
+3. Generate the translation ZIP from PO using pinned Mineclonia and translation-tools revisions; verify runtime coverage and exact PO-to-TR output.
+4. On main pushes only, publish one stable GitHub Release with both client packages, the Mineclonia translation ZIP, and SHA-256 sums.
+
+The new combined workflow must pass a full PR check before merge. Release publication remains pending the successful main run and asset verification.

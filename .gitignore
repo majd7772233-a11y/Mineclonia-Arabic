@@ -30,14 +30,12 @@ venv/
 /luanti/code/vcpkg_installed/
 /luanti/code/.vcpkg-binary-cache/
 
-# Local writable data from the bundled reference runtime
-/luanti/5.17.0/worlds/
-/luanti/5.17.0/Minetest/
-/luanti/5.17.0/cache/
-/luanti/5.17.0/screenshots/
-/luanti/5.17.0/debug.txt
-/luanti/5.17.0/minetest.conf
-/luanti/5.17.0/minetest.conf.backup-*
+# Local writable data inside the engine build output (not tracked)
+/luanti/code/Minetest/
+/luanti/code/worlds/
+/luanti/code/cache/
+/luanti/code/screenshots/
+/luanti/code/debug.txt
 
 # Generated packages and CI output
 /dist/

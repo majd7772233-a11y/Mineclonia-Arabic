@@ -287,3 +287,18 @@ The source commit d2f2803d56943b5489837209d365a85308e99d7b passed Run #119 (4342
 The fix replaces per-face baselines with one maximum-ascender baseline across Arimo and Noto Sans Arabic fallback, and calculates line height across all fallback faces including the deepest descender. Linux log explicitly shows 18/18; Windows PowerShell matched the exact 18/18 summary and completed successfully. Windows artifact 14039541061; Linux artifact 14037439127. SHA-256 and exact size are in PROJECT_STATE.md and WORKLOG.md.
 
 Next: user visual acceptance from the new Windows artifact. Check small labels, inventory contents, loading/progress text and mixed Arabic+English+digits on one line. Do not claim the GUI problem is resolved until the user confirms the result. If a particular element clips, trace that element's size and clip rectangle. Avoid additional global font changes without a reproduced case.
+
+
+## Resume — unified native Arabic release integration (2026-12-30)
+
+Owner confirms manual gameplay testing of Arabic Mineclonia on local release=39603 with the rebuilt native Arabic Luanti client. The Arabic PO catalogs are therefore owner-tested in-game; do not keep the manifest at runtime_tested=false. Preserve the distinction that the pinned PO source snapshot is 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da (0.123.0 per source README), while a complete Git-tree comparison to the local release=39603 installation is not recorded.
+
+Current staged direction:
+- main is the eventual canonical branch; stage this one coordinated integration on the existing work/arabic-engine-support branch and merge by PR after checks pass.
+- Remove luanti/5.17.0/ completely; build only from luanti/code.
+- Remove ENABLE_ARABIC_LANGUAGE.ps1/.bat and its tests, the old MO bridge generator, and the standalone v7 package workflow.
+- Update the translation builder to emit only the game overlay and owner-tested manifest metadata.
+- Refine white concrete/terracotta stair/slab and screwdriver PO terms, then regenerate TR using the CI job.
+- Use one workflow for Windows/Linux builds, Arabic 18/18, FileSys 16/16, translation packaging, and one stable Release created from main only.
+
+Do not claim a new build or release before its new workflow run passes. After PR checks, merge to main, inspect the post-merge workflow and verify the three release assets and SHA-256 files. Once merged, keep main as the only development branch.

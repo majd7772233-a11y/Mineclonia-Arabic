@@ -12,7 +12,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "luanti/code/builtin/locale/template.txt"
 SOURCE_TR = ROOT / "luanti/code/builtin/locale/__builtin.ar.tr"
-BUNDLED_TR = ROOT / "luanti/5.17.0/builtin/locale/__builtin.ar.tr"
 ENGINE_PO = ROOT / "luanti/code/po/ar/luanti.po"
 
 # This is the current non-fuzzy, non-empty baseline. Fuzzy entries are not
@@ -191,8 +190,7 @@ def validate() -> int:
 
     template, template_errors = tr_entries(TEMPLATE)
     source, source_errors = tr_entries(SOURCE_TR)
-    bundled, bundled_errors = tr_entries(BUNDLED_TR)
-    errors.extend(template_errors + source_errors + bundled_errors)
+    errors.extend(template_errors + source_errors)
 
     if set(template) != set(source):
         missing = sorted(set(template) - set(source))
@@ -201,17 +199,6 @@ def validate() -> int:
             f"source __builtin.ar.tr keys differ from template: "
             f"missing={missing[:8]}, extra={extra[:8]}"
         )
-
-    if set(template) != set(bundled):
-        missing = sorted(set(template) - set(bundled))
-        extra = sorted(set(bundled) - set(template))
-        errors.append(
-            f"bundled __builtin.ar.tr keys differ from template: "
-            f"missing={missing[:8]}, extra={extra[:8]}"
-        )
-
-    if SOURCE_TR.read_bytes() != BUNDLED_TR.read_bytes():
-        errors.append("source and bundled __builtin.ar.tr files are not byte-identical")
 
     empty_builtin = sorted(key for key in template if not source.get(key, "").strip())
     if empty_builtin:

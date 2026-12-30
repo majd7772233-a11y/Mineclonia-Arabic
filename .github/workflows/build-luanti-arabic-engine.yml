@@ -3,26 +3,11 @@ name: "Build Arabic-capable Luanti client"
 "on":
   push:
     branches:
+      - main
       - work/arabic-engine-support
-    paths:
-      - "luanti/code/**"
-      - "luanti/5.17.0/fonts/**"
-      - "luanti/5.17.0/builtin/locale/**"
-      - "tools/validate_luanti_arabic.py"
-      - "tools/validate_lua_syntax.py"
-      - "tools/validate_arabic_test_source.py"
-      - ".github/workflows/build-luanti-arabic-engine.yml"
   pull_request:
     branches:
       - main
-    paths:
-      - "luanti/code/**"
-      - "luanti/5.17.0/fonts/**"
-      - "luanti/5.17.0/builtin/locale/**"
-      - "tools/validate_luanti_arabic.py"
-      - "tools/validate_lua_syntax.py"
-      - "tools/validate_arabic_test_source.py"
-      - ".github/workflows/build-luanti-arabic-engine.yml"
   workflow_dispatch:
 
 permissions:
@@ -625,3 +610,245 @@ jobs:
           path: artifacts/luanti-arabic-windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+  translation-package:
+    name: Build and validate the Mineclonia Arabic translation overlay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Arabic translation workbench
+        uses: actions/checkout@v4
+        with:
+          path: workbench
+
+      - name: Check out pinned Mineclonia source snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: ZenonSeth/mineclonia-mirror
+          ref: 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da
+          path: source
+
+      - name: Check out pinned Luanti modtools
+        uses: actions/checkout@v4
+        with:
+          repository: luanti-org/modtools
+          ref: bd16ad824ca0a0baedd43c36525e387f7626f6d1
+          path: modtools
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install a Luanti server for computed-string extraction
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes luanti-server
+          SERVER=""
+          for candidate in /usr/games/luantiserver /usr/bin/luantiserver /usr/games/minetestserver /usr/bin/minetestserver; do
+            if [ -x "$candidate" ]; then SERVER="$candidate"; break; fi
+          done
+          if [ -z "$SERVER" ]; then
+            echo "Could not locate luantiserver/minetestserver after installing luanti-server."
+            dpkg -L luanti-server
+            exit 1
+          fi
+          ln -sf "$SERVER" "$RUNNER_TEMP/minetestserver"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/minetestserver" --version
+
+      - name: Install PO parser
+        run: python -m pip install --disable-pip-version-check polib==1.2.0
+
+      - name: Fetch Mineclonia's documented translation tools (fallback only if Codeberg is unavailable)
+        env:
+          LTT_DIR: ${{ runner.temp }}/Luanti_Translation_Tools
+        run: |
+          set -euo pipefail
+          success=0
+          for attempt in 1 2 3; do
+            rm -rf "$LTT_DIR"
+            echo "Cloning Luanti Translation Tools (attempt $attempt/3)..."
+            if git clone --depth 1 https://codeberg.org/Wuzzy/Luanti_Translation_Tools.git "$LTT_DIR"; then
+              success=1
+              break
+            fi
+            sleep $((attempt * 5))
+          done
+
+          if [ "$success" -eq 1 ]; then
+            git -C "$LTT_DIR" fetch --depth 1 origin 62c1334537014821920bed5c7e2a11af44f6bfcd
+            git -C "$LTT_DIR" checkout 62c1334537014821920bed5c7e2a11af44f6bfcd
+            CONVERTER=$(find "$LTT_DIR" -type f -name 'ltt_convert.py' -print -quit)
+            CHECKER=$(find "$LTT_DIR" -type f -name 'ltt_check.py' -print -quit)
+            if [ -z "$CONVERTER" ] || [ -z "$CHECKER" ]; then
+              echo "Luanti Translation Tools checkout is missing ltt_convert.py or ltt_check.py."
+              exit 1
+            fi
+            echo "LTT_COMMIT=$(git -C "$LTT_DIR" rev-parse HEAD)" >> "$GITHUB_ENV"
+            echo "CONVERTER_MODE=official-ltt" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Codeberg unavailable after three attempts; using the repository's explicitly-labelled compatibility fallback."
+            CONVERTER="$GITHUB_WORKSPACE/workbench/tools/ltt_tr_compat.py"
+            CHECKER="$CONVERTER"
+            test -f "$CONVERTER"
+            echo "LTT_COMMIT=not-used-local-fallback" >> "$GITHUB_ENV"
+            echo "CONVERTER_MODE=local-compatibility-fallback-not-official-ltt" >> "$GITHUB_ENV"
+          fi
+
+          echo "LTT_CONVERT=$CONVERTER" >> "$GITHUB_ENV"
+          echo "LTT_CHECK=$CHECKER" >> "$GITHUB_ENV"
+
+      - name: Generate computed Mineclonia translation strings
+        run: |
+          set -euo pipefail
+          chmod +x modtools/mod_translation_updater.py source/tools/generate_translation_strings/generate.sh
+          # Luanti enables a Prometheus HTTP listener by default. Give this
+          # temporary one-shot world a free loopback port to avoid collisions.
+          read -r GAME_PORT PROMETHEUS_PORT < <(python - <<'PY'
+          import socket
+          selected = []
+          for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
+              with socket.socket(socket.AF_INET, kind) as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  selected.append(sock.getsockname()[1])
+          print(*selected)
+          PY
+          )
+          printf '\nport = %s\nbind_address = 127.0.0.1\nprometheus_listener_address = 127.0.0.1:%s\nserver_announce = false\n' "$GAME_PORT" "$PROMETHEUS_PORT" >> source/tools/generate_translation_strings/world.conf
+          echo "Using temporary loopback game UDP port $GAME_PORT and metrics TCP port $PROMETHEUS_PORT."
+          python - <<'PY'
+          from pathlib import Path
+          script = Path("source/tools/generate_translation_strings/generate.sh")
+          content = script.read_text(encoding="utf-8")
+          outdated = '"$1" pot #"${mcladir}/mods"\n"$1" po #-r "${mcladir}/mods"'
+          current = '"$1" -r "${mcladir}/mods"'
+          if outdated not in content:
+              raise SystemExit("Unexpected generate.sh body; refusing to patch unknown upstream script")
+          script.write_text(content.replace(outdated, current), encoding="utf-8")
+          PY
+          (
+            cd source
+            tools/generate_translation_strings/generate.sh "$GITHUB_WORKSPACE/modtools/mod_translation_updater.py"
+          )
+
+      - name: Validate source coverage, convert PO to TR, and create ZIP
+        env:
+          LTT_DIR: ${{ runner.temp }}/Luanti_Translation_Tools
+        run: |
+          set -euo pipefail
+          python workbench/tools/build_tr_package.py \
+            --source-root source \
+            --mtt-convert "$LTT_CONVERT" \
+            --mtt-check "$LTT_CHECK" \
+            --source-commit 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da \
+            --expected-files 163 \
+            --expected-messages 5009 \
+            --target-release "39603 (owner-confirmed manual playtest)" \
+            --luanti-version "Luanti 5.17.0 native Arabic shaping/BiDi build" \
+            --output workbench/dist
+          ZIP_PATH=$(find workbench/dist -maxdepth 1 -name '*.zip' -print -quit)
+          SHA_PATH=$(find workbench/dist -maxdepth 1 -name '*.zip.sha256' -print -quit)
+          test -n "$ZIP_PATH" && test -n "$SHA_PATH"
+          echo "PACKAGE_ZIP=$(realpath "$ZIP_PATH")" >> "$GITHUB_ENV"
+          echo "PACKAGE_SHA=$(realpath "$SHA_PATH")" >> "$GITHUB_ENV"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineclonia-Arabic-TR-install-package
+          path: |
+            ${{ env.PACKAGE_ZIP }}
+            ${{ env.PACKAGE_SHA }}
+          if-no-files-found: error
+          retention-days: 90
+
+
+  release:
+    name: Publish unified Mineclonia Arabic release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      - linux
+      - windows
+      - translation-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Linux native Arabic client
+        uses: actions/download-artifact@v4
+        with:
+          name: luanti-arabic-linux-x64
+          path: release/linux
+      - name: Download Windows native Arabic client
+        uses: actions/download-artifact@v4
+        with:
+          name: luanti-arabic-windows-x64
+          path: release/windows
+      - name: Download Mineclonia Arabic translation overlay
+        uses: actions/download-artifact@v4
+        with:
+          name: Mineclonia-Arabic-TR-install-package
+          path: release/translation
+      - name: Verify release payloads and create checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release/linux/luanti-arabic-linux-x64.tar.gz
+          test -s release/windows/luanti-arabic-windows-x64.zip
+          ZIP=$(find release/translation -maxdepth 1 -type f -name 'Mineclonia-Arabic-TR-*.zip' -print -quit)
+          SHA=$(find release/translation -maxdepth 1 -type f -name 'Mineclonia-Arabic-TR-*.zip.sha256' -print -quit)
+          test -n "$ZIP" && test -s "$ZIP"
+          test -n "$SHA" && test -s "$SHA"
+          sha256sum release/linux/luanti-arabic-linux-x64.tar.gz > release/luanti-arabic-linux-x64.tar.gz.sha256
+          sha256sum release/windows/luanti-arabic-windows-x64.zip > release/luanti-arabic-windows-x64.zip.sha256
+          cp "$ZIP" release/
+          cp "$SHA" release/
+          sha256sum release/luanti-arabic-linux-x64.tar.gz release/luanti-arabic-windows-x64.zip release/$(basename "$ZIP") > release/SHA256SUMS.txt
+          echo "Release payload inventory:"
+          find release -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
+      - name: Publish stable GitHub Release
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="mineclonia-arabic-native-v1.0.0"
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES" <<'EOF'
+          Mineclonia Arabic — native Arabic Luanti client and Mineclonia translation
+
+          This release contains the rebuilt Luanti client with native Arabic shaping and bidirectional text layout, plus the Mineclonia Arabic translation overlay.
+
+          Downloads:
+          - Windows x64: luanti-arabic-windows-x64.zip
+          - Linux x64: luanti-arabic-linux-x64.tar.gz
+          - Mineclonia Arabic translation: Mineclonia-Arabic-TR-4ba113d1.zip
+          - SHA-256 files and SHA256SUMS.txt are included.
+
+          Native Arabic engine:
+          The client is built from luanti/code and uses Raqm, HarfBuzz, FriBidi, and FreeType for Arabic shaping and bidirectional layout. Select Arabic under Settings > Language in this rebuilt client. No legacy language-menu patch or standalone LANG_CODE bridge is required.
+
+          The CI release gate requires Windows and Linux builds, TestArabicTextLayout (18/18), and TestFileSys (16/16). The Windows package job also checks portable user-profile migration and preservation.
+
+          Mineclonia translation:
+          The overlay contains 162 .ar.tr runtime catalogs and one native PO catalog for the plural/context-sensitive component, covering 163 translated modules and 5,018 translated entries from pinned source snapshot 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da (the source README identifies it as Mineclonia 0.123.0).
+
+          The project owner has manually played and checked the Arabic translation in the local Mineclonia installation reported as release=39603, using the rebuilt Arabic-capable Luanti client. This is owner-reported device validation, separate from automated CI checks. The pinned source snapshot has not been proven byte-for-byte identical to the local game source tree. This is not an official upstream Mineclonia or Weblate merge.
+
+          Installation:
+          1. Extract the full Luanti client archive for your operating system into a new directory. Keep all DLLs, libraries, fonts, and resources together.
+          2. Install Mineclonia in the rebuilt client.
+          3. Extract the translation ZIP into the Mineclonia game directory containing game.conf, merging the mods directory without replacing it wholesale.
+          4. Start the rebuilt Luanti client, select Arabic under Settings > Language, and launch Mineclonia.
+
+          See the Arabic README.md and English README.en.md for the full guide.
+
+          This release does not include the old luanti/5.17.0 reference/runtime tree or the legacy activation script. The shipped client is built from the modified luanti/code source tree.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+          fi

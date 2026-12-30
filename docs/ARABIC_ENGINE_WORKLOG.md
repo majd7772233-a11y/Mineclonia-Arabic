@@ -686,3 +686,33 @@ All Mineclonia PO files, Luanti source/reference trees, English templates, MO/TR
 Updated docs/FILE_MAP.md to include the bilingual public guides, licensing inventory, release-readiness record, and .gitignore. Corrected THIRD_PARTY_NOTICES.md to identify COPYING.LESSER as the engine source license notice and LICENSE.txt as the separate Luanti media/attribution inventory.
 
 No source, translation catalog, runtime resource, or workflow changed. No new CI was run. The last recorded CI remains Run #119 / 43428203852.
+
+
+## 2026-12-30 — Publish the rebuilt Arabic Luanti client with Mineclonia translation
+
+**Owner direction:** use the rebuilt Luanti client as the actual Arabic-capable product; remove the old Luanti 5.17.0 runtime tree and the legacy language-toggle helper; publish the engine and Mineclonia translation in one stable Release; integrate the work into main.
+
+### Local device review
+- Connected to the owner's Windows PC and inspected D:\MyApps\Mineclonia-Arabic and D:\Programs\Luanti Portable Test.
+- The local repository checkout was clean on main at a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d when inspected.
+- The ready-made portable client was Luanti 5.17.0 built with MSVC and included Raqm, HarfBuzz, FriBidi, FreeType, Noto Sans Arabic, and an Arabic locale catalog. The existing Mineclonia game directory and worlds were left untouched.
+- The installed Mineclonia game.conf reported release=39603. The installed translation manifest identified source snapshot 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da and reported 162 TR plus one native PO.
+- The local screwdriver runtime catalog contained Screwdriver=مفك براغي. The local white-stairs TR catalogs existed. Source PO wording was improved, not duplicated.
+
+### PO refinements
+- mclx_stairs: improved grammatical agreement for white concrete and white terracotta stairs/slabs.
+- screwdriver: changed the display label to مفك البراغي.
+- The translation builder regenerates .ar.tr from PO; no direct hand edits to generated runtime catalogs.
+
+### Source/build changes prepared
+- tools/build_tr_package.py no longer emits a separate Luanti MO language bridge or copies ENABLE_ARABIC_LANGUAGE scripts. It emits only the Mineclonia translation overlay and records owner-confirmed manual gameplay testing in the package manifest.
+- tools/validate_luanti_arabic.py no longer requires a mirrored builtin catalog under luanti/5.17.0.
+- .github/workflows/build-luanti-arabic-engine.yml now includes the translation-package job and a main-only stable release job in addition to native Windows/Linux build/test/package jobs.
+- The standalone v7 workflow and language-helper test/scripts are removed.
+- The old luanti/5.17.0 tree is removed; luanti/code is the sole engine source.
+
+### Validation boundary
+- Last prior engine evidence: Run #119 / 43428203852, Windows/Linux builds, Arabic 18/18 and FileSys 16/16.
+- The unified workflow has not yet run. Do not declare the stable Release published until the new workflow passes every job on main and confirms the release assets/digests.
+- The owner reported manual in-game translation validation on local Mineclonia release=39603. The pinned source snapshot is still not proven byte-identical to that local tree.
+- No files inside D:\Programs\Luanti Portable Test, Mineclonia profile, or user worlds were edited.

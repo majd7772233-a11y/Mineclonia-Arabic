@@ -271,3 +271,20 @@ Last recorded engine CI remains Run #119 / 43428203852. It passed Windows and Li
 ## File map and licensing notice follow-up — 2026-12-30
 
 docs/FILE_MAP.md now lists the new bilingual README and release-preparation files. THIRD_PARTY_NOTICES.md correctly distinguishes the engine source COPYING.LESSER notice from the media/attribution inventory in LICENSE.txt. This is documentation-only and does not change the prior Run #119 evidence or the remaining manual Windows acceptance steps.
+
+
+## 2026-12-30 — Native Arabic client is the release product
+
+Continue the integration on work/arabic-engine-support, then open a PR to main. The owner explicitly requested the final merge; main becomes the canonical branch after successful CI.
+
+The old luanti/5.17.0 tree must be removed entirely. It was a legacy unmodified bundle and is no longer the engine source. Use only luanti/code. Remove ENABLE_ARABIC_LANGUAGE.ps1/.bat and their PowerShell test, remove the standalone MO bridge implementation, and remove the old translation-only v7 workflow. Do not change the user's installed D:\Programs\Luanti Portable Test folder or worlds.
+
+The translation builder now needs to:
+- Generate only the Mineclonia TR catalogs and native PO plural catalog.
+- Record the owner's manual playtest on local release=39603 with the rebuilt Luanti 5.17.0 client in the manifest.
+- Avoid saying the source snapshot is byte-identical to the local game; the source catalog commit remains 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da.
+- Never emit or install the old LANG_CODE MO bridge or activation scripts.
+
+The combined workflow should build Windows and Linux, require Arabic 18/18 and FileSys 16/16 on both, generate the Mineclonia overlay, and publish one stable GitHub Release from main only. PR CI must pass before merge; the release job will then run on main push. Verify all uploaded assets and SHA-256 files before reporting success.
+
+PO refinements in this batch: White Concrete Stairs -> درج خرساني أبيض; White Terracotta Stairs -> درج تيراكوتا أبيض; White Concrete Slab -> بلاطة خرسانية بيضاء; White Terracotta Slab -> بلاطة تيراكوتا بيضاء; Screwdriver -> مفك البراغي. The local installed catalogs already contained the corresponding keys. The ready-made Luanti package and user's worlds were inspected but left untouched.

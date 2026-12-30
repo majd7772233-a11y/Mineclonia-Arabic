@@ -120,3 +120,12 @@ The 18th Arabic layout regression uses Arimo + Noto and a line mixing Latin, Ara
 The shared baseline and fallback-aware line-box implementation in CGUITTFont passed the full Linux and Windows builds. TestArabicTextLayout passed 18/18 and TestFileSys 16/16 on both platforms. Windows package verification and artifact upload also succeeded.
 
 The mixed-font regression combines Arimo Latin/digits with Noto Sans Arabic and checks raster bounds against the shared line box. This is a source-level/render-metrics regression; it does not replace visual confirmation of every fixed-size widget in the actual UI. User retest of inventory labels, progress/loading text and mixed-script lines remains required.
+
+
+## Distribution architecture — 2026-12-30
+
+The shipped product is composed of two independently installable deliverables:
+1. A native Arabic-capable Luanti client built only from luanti/code. Arabic shaping and bidirectional layout are engine behavior, not a language-menu patch or a locale MO shim.
+2. A Mineclonia translation overlay containing runtime .ar.tr files and the original PO catalog for plural/context-aware messages.
+
+The translation overlay is extracted into the Mineclonia game root. The rebuilt engine is extracted as a complete platform package with its runtime libraries, fonts, builtin scripts, and locale files. The old luanti/5.17.0 reference/runtime tree is no longer stored in the repository or used by validation/build workflows.

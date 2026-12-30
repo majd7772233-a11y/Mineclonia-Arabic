@@ -520,3 +520,12 @@ Run #119 (43428203852, source commit d2f2803d56943b5489837209d365a85308e99d7b) c
 Windows Artifact 14039541061 (20,685,467 bytes; SHA-256 c8400dc4340a1390328a03eb93213f8fd22268b8ae00b11ee5567432bad5944e). Linux Artifact 14037439127 (22,739,780 bytes; SHA-256 546ff3ccd3a4e2bd65dece1e1793ef9412745f0e18d7ffb1451b55a16aa4dc4f).
 
 The new regression verifies a mixed Arimo/Noto line and its actual raster bounds. This is automated evidence for consistent baseline metrics and a fallback-aware line box. A fresh Windows GUI run remains necessary to check fixed-size widget clipping and the user's real inventory/loading/progress surfaces.
+
+
+## Native client is the supported Arabic product — 2026-12-30
+
+The separate Windows language activation helper was a legacy workaround for an unmodified Luanti 5.17.0 tree. It only exposed the Arabic language option and installed a LANG_CODE MO bridge; it did not implement Arabic shaping or RTL and is no longer part of the supported release.
+
+Native Arabic support is built into luanti/code through Raqm, HarfBuzz, FriBidi and FreeType. The rebuilt client carries the Arabic UI catalog and the user selects Arabic directly in Settings > Language. There is no separate script or MO bridge in the current distribution.
+
+The old luanti/5.17.0 tree was removed. The translation ZIP contains only Mineclonia runtime catalogs: 162 TR files and the native PO catalog needed for plural/context-sensitive messages. The manifest records the owner's manual gameplay test on local Mineclonia release=39603 while preserving the fact that the pinned source snapshot's exact match to that local game tree has not been verified.

@@ -2,11 +2,12 @@
 
 ## Workflow
 
-يتكون .github/workflows/build-luanti-arabic-engine.yml من أربع Jobs:
-- workflow-sanity.
-- catalog-validation.
+يتكون .github/workflows/build-luanti-arabic-engine.yml من وظائف التحقق والبناء والتوزيع:
+- workflow-sanity وcatalog-validation.
 - linux: x64-linux وNinja وvcpkg static.
 - windows: x64-windows وVisual Studio 17 2022 وMSVC.
+- translation-package: استخراج Mineclonia runtime، تحويل PO إلى TR، والتحقق من الحزمة.
+- release: ينشر Windows وLinux وحزمة الترجمة في GitHub Release مستقر على main بعد نجاح الوظائف السابقة.
 
 يحافظ Workflow على cancel-in-progress=true. لا تدفع commit جديداً أثناء تشغيل CI. يجب أن تبقى actions/cache/restore@v4 وactions/cache/save@v4 في كل منصة مع vcpkg baseline المثبت.
 
@@ -20,7 +21,7 @@
     python tools/validate_arabic_test_source.py
     msgfmt --check --check-format -o /tmp/luanti-ar.mo luanti/code/po/ar/luanti.po
 
-Lua validator يفحص جميع ملفات Lua في builtin source وbundled trees ويتحقق من فاصلة خيار العربية قبل be. فحص regex وحده لا يعوض Lua parser.
+Lua validator يفحص ملفات Lua المدمجة داخل مصدر luanti/code ويتحقق من صحة الصياغة. فحص regex وحده لا يعوض Lua parser.
 
 ## Preflight للـWorkflow
 
@@ -222,3 +223,12 @@ These checks are pending the next full Linux/Windows build and package CI. The a
 Both platform jobs passed. TestArabicTextLayout is now 18/18 and TestFileSys remains 16/16 on Windows and Linux. The Windows package smoke also passed migration and profile preservation checks. Artifact IDs, sizes and SHA-256 digests are recorded in the Run #119 section of PROJECT_STATE.md.
 
 Visual acceptance remains pending on the user's Windows installation: recheck small one-line labels, inventory text, progress/loading messages and mixed Arabic/English/digit strings using the fresh ZIP. CI verifies the metrics contract and package, not every fixed-size GUI clipping rectangle.
+
+
+## الإصدار الموحد — 2026-12-30
+
+الـWorkflow الوحيد هو .github/workflows/build-luanti-arabic-engine.yml. عند Pull Request إلى main يشغّل فحوص المحرك والترجمة والبناء والتغليف على Windows وLinux. بعد push ناجح إلى main، تنزل وظيفة release ملفات Windows/Linux وحزمة Mineclonia وتنشرها في إصدار مستقر واحد مع SHA-256.
+
+المصدر الوحيد للمحرك هو luanti/code؛ لم تعد هناك نسخة luanti/5.17.0 موازية. لا تستخدم ENABLE_ARABIC_LANGUAGE أو ملف MO bridge منفصلاً؛ العميل المعاد بناؤه يتضمن رسائل اللغة العربية وتخطيطها الأصلي.
+
+بوابات الاختبار الحالية: Arabic layout 18/18 وFileSys 16/16 على النظامين. أعداد الاختبارات الأقدم في السجلات التالية محفوظة كتاريخ ولا تمثل البوابة الحالية.

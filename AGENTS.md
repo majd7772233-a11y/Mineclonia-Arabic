@@ -1,67 +1,61 @@
 # قواعد العمل الإلزامية للمشروع
 
-هذا الملف عقد العمل لكل مساعد أو مساهم يعمل على المستودع. يجب قراءته قبل تعديل أي ملف.
+هذا الملف يحدد طريقة العمل والتسليم للمساهمين والمساعدين.
 
 ## هوية المشروع
-المستودع majd7772233-a11y/Mineclonia-Arabic يجمع مسارين مستقلين:
-1. تعريب Mineclonia وملفات PO/TR وأدوات تجهيز الحزم.
-2. تطوير دعم العربية الأصلي داخل عميل Luanti 5.17.0، بما يشمل Raqm وHarfBuzz وFriBidi وFreeType واتجاه النص والتحرير.
 
-لا تخلط نجاح الترجمة مع اكتمال دعم المحرك؛ لكل مسار اختباراته وأدلته.
+المستودع يقدم:
+1. دعم العربية الأصلي داخل عميل Luanti من مصدر البناء الوحيد luanti/code.
+2. تعريب Mineclonia عبر ملفات PO المصدرية وحزم TR/PO الناتجة.
+3. إصداراً موحداً يحتوي عميل Luanti العربي وترجمة Mineclonia.
 
-## الفروع والحماية
-- الفرع الوحيد المسموح بالعمل عليه هو work/arabic-engine-support.
-- يمنع تعديل main أو إعادة ضبطه أو الدمج إليه أو الدفع إليه.
-- لا تنشئ فروعاً إضافية.
-- قبل أي كتابة، اقرأ رأس فرع العمل ورأس main من GitHub.
-- استخدم تحديثاً Fast-forward مع expected_sha المطابق للرأس الذي فُحص. إذا تغير الرأس، أعد الفحص والمراجعة.
-- لا تستخدم Force Push ولا تتجاوز تعارضاً.
+لا تعدّ سكربتاً يضيف اسم العربية إلى قائمة الإعدادات بديلاً عن دعم التشكيل وBiDi وRTL داخل المحرك.
 
-## القاعدة الصارمة: التوثيق مع كل تعديل
-**أي تعديل، مهما كان صغيراً أو كبيراً، يجب أن يصاحبه تحديث الوثائق المناسبة في commit نفسه.**
+## الفروع والتكامل
 
-قبل إنشاء commit برمجي أو تغيير workflow:
-1. حدّث docs/PROJECT_STATE.md بالحالة الفعلية والفحوص.
-2. أضف مدخلاً مؤرخاً append-only في docs/ARABIC_ENGINE_WORKLOG.md.
-3. حدّث docs/ARABIC_ENGINE_HANDOFF.md ونقطة الاستئناف.
-4. حدّث docs/ARABIC_ENGINE_SUPPORT.md عند تغير تفاصيل دعم المحرك.
-5. حدّث PROGRESS.md أو README.md عند تغير ملخص المشروع.
-6. حدّث الوثيقة التخصصية: ARCHITECTURE أو FILE_MAP أو BUILD_TESTING أو ROADMAP بحسب نوع التغيير.
+- الفرع الافتراضي والمرجع النهائي هو main.
+- يجري هذا التكامل المنظم من فرع العمل الموجود مسبقاً work/arabic-engine-support فقط؛ لا تنشئ فروعاً أخرى.
+- بعد مراجعة التغييرات واجتياز CI، أنشئ Pull Request إلى main وادمجه بالطريقة العادية. تم اعتماد هذا التكامل إلى main من مالك المشروع.
+- بعد نجاح الدمج يصبح main مصدر الحقيقة والفرع الوحيد للعمل الجديد؛ لا تواصل تطوير فرع staging.
+- لا تستخدم Force Push ولا تتجاوز تعارضاً. احذف فرع staging بعد الدمج إذا سمحت صلاحيات المستودع.
+- اقرأ رؤوس main وفرع staging قبل كل دفعة كتابة، وحدّث refs باستخدام expected_sha.
 
-كل ذلك يدخل شجرة commit نفسها مع تعديل الكود. لا تسجل commit برمجياً ثم تؤجل التوثيق إلى commit لاحق. تحديث Markdown وحده مسموح في commit توثيقي مستقل.
+## التوثيق مع التعديل
 
-## مرجع الحقيقة وترتيب القراءة
-عند بدء محادثة أو جلسة جديدة، لا تعتمد على ذاكرة محادثة قديمة. اقرأ:
-1. AGENTS.md
-2. docs/PROJECT_STATE.md
-3. docs/NEXT_SESSION_PROMPT.md وdocs/ARABIC_ENGINE_HANDOFF.md
-4. docs/ROADMAP.md وdocs/BUILD_TESTING.md
-5. docs/ARCHITECTURE.md وdocs/FILE_MAP.md
-6. docs/DOCUMENTATION_RULES.md وdocs/ARABIC_ENGINE_WORKLOG.md
-7. docs/ARABIC_ENGINE_SUPPORT.md وPROGRESS.md وREADME.md
-8. SOURCE_VERSION.md وSOURCE_TEMPLATES.md وGLOSSARY.md وluanti/5.17.0/ARABIC_TEXT_FIX.md
-9. بقية ملفات Markdown المتتبعة ذات الصلة.
+أي تعديل في الكود أو ملفات البناء أو أدوات الحزم أو Workflows يجب أن يصاحبه تحديث الوثائق المناسبة في commit واحد:
+1. docs/PROJECT_STATE.md للحالة والنتائج الفعلية.
+2. docs/ARABIC_ENGINE_WORKLOG.md سجل append-only مؤرخ.
+3. docs/ARABIC_ENGINE_HANDOFF.md نقطة الاستئناف.
+4. docs/ARABIC_ENGINE_SUPPORT.md عند تغير دعم المحرك.
+5. README.md وREADME.en.md عند تغير تجربة المستخدم أو الإصدار.
+6. الوثائق التخصصية مثل ARCHITECTURE وFILE_MAP وBUILD_TESTING وROADMAP وSOURCE_VERSION حسب التغيير.
 
-بعد ذلك افحص HEAD والفرق وسجلات Actions. ترتيب الحقيقة: GitHub HEAD والملفات والسجلات، ثم PROJECT_STATE، ثم WORKLOG، ثم بقية الشروحات. عند الاختلاف، وثّق الاختلاف وصحح الوثائق في الدفعة نفسها.
+لا تمسح تاريخ الإخفاقات من السجل؛ أضف تصحيحاً مؤرخاً يوضح النتيجة اللاحقة.
 
-## قواعد البناء والاختبار
-- لا تعلن نجاح build أو test أو package أو runtime دون سجل أو Artifact يثبته.
-- افصل بين الفحص الساكن وLua/PO validation وCMake configure وC++ build وunit test وpackage install والاختبار الفعلي.
-- لا تضعف assertions لجعل CI أخضر؛ اجعل الاختبار متفقاً مع خصائص الخط المرفق.
+## مصدر بناء المحرك والموارد
+
+- مصدر بناء Luanti الوحيد: luanti/code.
+- لا تعد إنشاء أو إدخال شجرة تشغيل Luanti قديمة في المستودع؛ تم حذف luanti/5.17.0/ لأنها لم تعد مصدراً أو حزمة معتمدة.
+- يحوي المحرك المعدل Raqm وHarfBuzz وFriBidi وFreeType ودعم النص العربي واتجاهه.
+- اختر العربية من قائمة العميل المعاد بناؤه؛ لا تستخدم رقعة قائمة قديمة أو MO bridge منفصلاً.
+- احتفظ بالخطوط والتراخيص وملفات PO/TR والموارد اللازمة.
+
+## الاختبار والبناء
+
+- افصل بين فحوص PO/Lua، وCMake configure، والبناء، واختبارات C++، والتغليف، واختبار التشغيل.
+- لا تعلن نجاحاً دون سجل أو Artifact.
 - نجاح Windows لا يعوض فشل Linux.
-- حافظ على vcpkg binary cache restore/save في المنصتين.
-- CI مكلف؛ اجمع الإصلاحات المتماسكة، نفذ preflight، ثم شغّل CI واحداً شاملاً.
-- workflow الحالي يستخدم cancel-in-progress؛ push جديد قد يلغي تشغيل الفرع السابق.
-- لا تعتبر وجود run object أو نجاح validation وحدها نتيجة بناء.
+- حافظ على vcpkg cache restore/save في المنصتين.
+- CI الموحد يجب أن يبني Windows وLinux، ويختبر TestArabicTextLayout (18/18) وTestFileSys (16/16)، ويبني حزمة ترجمة Mineclonia.
+- ينشئ Release مستقراً من main فقط وبعد نجاح جميع وظائف البناء والتغليف.
 
-## قواعد فحص الكود
-- اقرأ السياق حول الدالة قبل تعديلها، ولا تستبدل ملفاً كاملاً اعتماداً على مقتطف.
-- حافظ على التوافق مع Luanti 5.17.0 وC++17 وvcpkg baseline المثبت.
-- اختبر UTF-8/UTF-16، المؤشر والتحديد، CRLF/LF، النص الفارغ، الحد الأقصى، fallback fonts، BiDi وshaping clusters.
-- لا تحول font إلى CGUITTFont قبل إثبات النوع EGFT_CUSTOM.
-- grapheme boundary ليست بالضرورة shaping-cluster boundary.
-- خطأ Lua syntax وتحذير SHA-256 سببان منفصلان.
-- لا تحذف أصولاً أو ملفات ترجمة أو بيانات مصدر دون سبب واختبار.
+## قواعد PO والترجمة
 
-## قواعد التسليم
-في نهاية كل دفعة، اذكر المستودع والفرع والرأس الجديد، الملفات المتغيرة، الفحوص ونتائجها، CI run ID/jobs، Artifact IDs وSHA عند وجودها، وما لم يُختبر. حدّث نقطة العمل التالية في PROJECT_STATE وNEXT_SESSION_PROMPT.
+- لا تغيّر msgid أو msgctxt أو العناصر النائبة أو صيغ الجمع.
+- استخدم GLOSSARY.md للمصطلحات.
+- حافظ على الترجمات الصحيحة الموجودة، ولا تضف مفاتيح مكررة.
+- قارِن ملفات PO مع قوالب runtime المثبتة قبل إصدار الحزمة.
+
+## التسليم
+
+اذكر repository وbranch وHEAD والملفات المتغيرة والفحوص ونتائج كل Job وArtifact IDs وSHA-256، وما لم يُختبر فعلياً. اجعل main المرجع النهائي بعد الدمج.

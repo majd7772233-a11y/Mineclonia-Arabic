@@ -1,128 +1,106 @@
-# Mineclonia Arabic — تعريب Mineclonia ودعم العربية في Luanti
+# Mineclonia Arabic
+### تعريب Mineclonia ودعم العربية الأصلي في Luanti
 
-[العربية](README.md) | [English](README.en.md)
+[العربية](README.md) · [English](README.en.md) · [الإصدارات](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases)
 
-مشروع مستقل يجمع بين تعريب **Mineclonia** وتطوير دعم العربية الأصلي في **Luanti 5.17.0**. يضم ملفات ترجمة PO، وأدوات بناء الحزم، ومصدراً معدّلاً لمحرك Luanti لمعالجة تشكيل العربية واتجاه النصوص المختلطة.
+مشروع يقدم تجربة Mineclonia بالعربية عبر مسارين متكاملين: عميل Luanti معاد بناؤه يدعم تشكيل العربية واتجاه النصوص المختلطة، وحزمة ترجمة عربية للعبة Mineclonia.
 
-> **مهم:** المشروع غير رسمي وليس إصداراً معتمداً من Mineclonia أو Luanti. نجاح CI لا يعني اكتمال الاختبار البصري على الأجهزة الفعلية.
+**لا تستخدم نسخة Luanti القديمة غير المعدّلة لتجربة العربية الكاملة.** دعم التشكيل وBiDi وRTL موجود داخل العميل المعاد بناؤه، وليس في سكربت يضيف خيار العربية إلى قائمة الإعدادات.
 
-## مسارا المشروع
+## التنزيل
 
-| المسار | الوظيفة | الحالة |
-|---|---|---|
-| ترجمة Mineclonia | ترجمة نصوص اللعبة وإنتاج ملفات TR/PO للتثبيت | v7 تجريبية؛ يلزم اختبارها داخل اللعبة ومطابقة نسخة Mineclonia المستهدفة |
-| محرك Luanti العربي | تشكيل العربية، اتجاه النص، النص المختلط، وواجهة المحرك | آخر CI موثق Run #119 نجح على Windows وLinux؛ القبول البصري النهائي ما زال مطلوباً |
+أحدث إصدار مستقر يجمع عميل المحرك وملفات الترجمة في صفحة Release واحدة:
 
-المساران منفصلان: تثبيت ترجمة اللعبة لا يثبت المحرك المعدّل، وتثبيت المحرك لا يثبت Mineclonia أو ترجمتها تلقائياً.
+[Mineclonia Arabic — Native Luanti Arabic Support v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0)
 
-## التنزيلات
+| الملف | النظام/المحتوى |
+|---|---|
+| luanti-arabic-windows-x64.zip | عميل Luanti العربي لنظام Windows 64-bit |
+| luanti-arabic-linux-x64.tar.gz | عميل Luanti العربي لنظام Linux 64-bit |
+| Mineclonia-Arabic-TR-4ba113d1.zip | ملفات ترجمة Mineclonia العربية |
+| SHA256SUMS.txt وملفات sha256 | التحقق من سلامة التنزيلات |
 
-### حزمة ترجمة Mineclonia v7
-- [صفحة الإصدار](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-source-4ba113d1-language-code-bridge-v7)
-- [تنزيل ZIP](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-source-4ba113d1-language-code-bridge-v7/Mineclonia-Arabic-TR-4ba113d1.zip)
-- [SHA-256](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-source-4ba113d1-language-code-bridge-v7/Mineclonia-Arabic-TR-4ba113d1.zip.sha256)
+يمكن تنزيل الملفات مباشرة من [صفحة الإصدار](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0).
 
-البصمة المسجلة:
-e851c3055a6dd54e4adc600e3de1c4e769399fba87c8f22d7bf99f8da8c44c94
+## ما الذي يقدمه المشروع؟
 
-بُنيت الحزمة من لقطة Mineclonia عند commit:
-4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da
-وتشير README لتلك اللقطة إلى الإصدار 0.123.0. لم تتم مطابقة شجرة اللعبة المحلية ذات release=39603 بصورة مستقلة مع هذه اللقطة.
+**عميل Luanti العربي**
 
-### عميل Luanti المعدّل
-آخر بناء موثق: [Run #119](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/43428203852).
+- مبني من مصدر luanti/code على Luanti 5.17.0.
+- يستخدم Raqm مع HarfBuzz وFriBidi وFreeType لتشكيل الحروف العربية وتخطيط النص ثنائي الاتجاه.
+- يدعم النصوص المختلطة مثل العربية والإنجليزية والأرقام في السطر الواحد.
+- يضم خط Noto Sans Arabic وترخيصه.
+- يتيح اختيار العربية من Settings ثم Language لأن دعم العربية الفعلي مضمّن في المحرك نفسه.
 
-- [Windows x64 Artifact — 14039541061](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/43428203852/artifacts/14039541061)
-- [Linux x64 Artifact — 14037439127](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/43428203852/artifacts/14037439127)
+**ترجمة Mineclonia**
 
-هذه GitHub Actions Artifacts وليست إصدارات دائمة في Releases، وقد تخضع لسياسة الاحتفاظ بالـArtifacts لدى GitHub.
+- 163 وحدة ترجمة.
+- 162 كتالوج تشغيل ar.tr.
+- كتالوج PO أصلي واحد لصيغ الجمع والسياقات التي تحتاج دعم gettext.
+- 5,018 رسالة مترجمة وفق لقطة المصدر المثبتة.
+- قام مالك المشروع بتجربة Mineclonia واللعب بها باللغة العربية على تثبيت محلي أبلغ عن أنه release=39603 باستخدام عميل Luanti المعاد بناؤه.
 
-## التثبيت الأول: ترجمة Mineclonia
+لقطة مصدر قوالب الترجمة مثبتة في SOURCE_VERSION.md عند commit 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da، ويظهر في README المصدر الإصدار 0.123.0. تأكيد التجربة على تثبيت release=39603 هو اختبار يدوي من مالك المشروع؛ ولم يُسجّل تطابق Git كامل بين شجرة ذلك التثبيت ولقطة القوالب المثبتة. كما أن هذا المشروع ليس دمجاً رسمياً في Weblate أو إصداراً رسمياً من Mineclonia.
 
-هذه الخطوات تضيف ترجمات اللعبة. لا تثبّت عميل Luanti المعدّل ولا توفر وحدها تشكيل العربية الكامل.
+## التثبيت على Windows — خطوة بخطوة
 
-### المتطلبات
-1. Luanti 5.10.0 أو أحدث؛ أداة التفعيل مهيأة لـLuanti 5.17.0.
-2. Mineclonia مثبتة كلعبة.
-3. Windows لتشغيل أداة التفعيل.
-4. إغلاق Luanti بالكامل قبل تعديل الملفات.
+### أولاً: تثبيت عميل Luanti الذي يدعم العربية
 
-### خطوات التثبيت
-1. نزّل ZIP الخاص بحزمة v7.
-2. تحقق من SHA-256 في PowerShell:
+1. افتح [صفحة الإصدار](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0).
+2. نزّل luanti-arabic-windows-x64.zip.
+3. فك ضغط الأرشيف كاملاً إلى مجلد جديد، مثل D:\Games\Luanti Arabic.
+4. لا تنقل luanti.exe وحده ولا تخلط ملفات هذه الحزمة مع تثبيت Luanti آخر. يجب أن تبقى مجلدات bin وbuiltin وfonts وlocale والمكتبات معاً.
+5. افتح bin\luanti.exe.
+6. من القائمة افتح Settings ثم Language واختر العربية [ar].
+7. احفظ الإعداد وأعد تشغيل العميل إذا طلب منك ذلك.
+
+### ثانياً: تثبيت Mineclonia
+
+1. من داخل العميل افتح تبويب Content.
+2. ابحث عن Mineclonia وثبّتها، أو انسخ مجلد اللعبة إلى مجلد games الخاص بتثبيت Luanti.
+3. تأكد من أن مجلد اللعبة يحتوي على game.conf.
+4. أغلق Luanti قبل تثبيت ملفات الترجمة.
+
+### ثالثاً: تثبيت ملفات التعريب
+
+1. نزّل Mineclonia-Arabic-TR-4ba113d1.zip من صفحة الإصدار.
+2. تحقق من SHA-256 باستخدام PowerShell:
 
    Get-FileHash .\Mineclonia-Arabic-TR-4ba113d1.zip -Algorithm SHA256
 
-   قارن القيمة بالبصمة أعلاه أو بملف SHA-256 المرفق.
-3. افتح مجلد Mineclonia الذي يحتوي على game.conf. لا تختر مجلد Luanti هنا.
-4. استخرج **جميع محتويات** ZIP إلى مجلد Mineclonia نفسه.
-5. عند طلب دمج مجلد mods اختر الدمج. لا تستبدل مجلد mods بالكامل؛ أضف locale العربية وحافظ على بقية اللعبة والإضافات.
-6. اترك الملفات التالية بجانب مجلد mods:
-   - ENABLE_ARABIC_LANGUAGE.bat
-   - ENABLE_ARABIC_LANGUAGE.ps1
-   - مجلد luanti-locale
-   - INSTALL_ARABIC.txt
-   - ARABIC_TRANSLATION_MANIFEST.json
-7. شغّل ENABLE_ARABIC_LANGUAGE.bat.
-8. اختر جذر تثبيت Luanti الذي يحتوي على bin وbuiltin. لا تختر مجلد Mineclonia. يمكن للأداة محاولة تحديد الجذر إذا اخترت bin أو builtin مباشرة.
-9. قد يطلب Windows صلاحية المسؤول إذا كان التثبيت داخل مجلد محمي.
-10. بعد ظهور رسالة النجاح، أغلق الأداة وشغّل Luanti مجدداً. تضبط الأداة اللغة العربية، وتضيفها لقائمة اللغات، وتثبت جسر رمز اللغة الذي يجعل العميل يعلن ar إلى خادم اللعبة.
-11. افتح Mineclonia واختبر القوائم والعناصر والأوصاف داخل اللعبة.
+   قارن الناتج بملف sha256 أو SHA256SUMS.txt المرفق.
+3. افتح مجلد لعبة Mineclonia الذي يحتوي على game.conf، وليس مجلد Luanti الرئيسي.
+4. استخرج محتويات ZIP إلى مجلد اللعبة.
+5. عند ظهور خيار دمج مجلد mods اختر الدمج. لا تستبدل mods بالكامل حتى لا تفقد إضافاتك الحالية.
+6. افتح عميل Luanti العربي، وتأكد أن اللغة المختارة هي العربية، ثم شغّل Mineclonia.
 
-### النسخ الاحتياطية وإزالة الحزمة
-تنشئ الأداة نسخاً احتياطية قبل استبدال الملفات الموجودة في:
+**لا يوجد سكربت تفعيل منفصل.** لا تحتاج إلى نسخ ملف MO أو تعديل builtin أو تعديل minetest.conf يدوياً. التشكيل واتجاه العربية مدمجان في عميل Luanti، وملفات هذه الحزمة مخصصة لترجمة Mineclonia.
 
-%LOCALAPPDATA%\Mineclonia-Arabic\LuantiBackups
+## التثبيت على Linux — خطوة بخطوة
 
-يحتوي كل مجلد مؤرخ على backup-manifest.json.
+1. نزّل luanti-arabic-linux-x64.tar.gz من صفحة الإصدار.
+2. فك الضغط إلى مجلد جديد مع الحفاظ على بنية المجلدات كاملة.
+3. شغّل bin/luanti من داخل مجلد الحزمة.
+4. افتح Settings ثم Language واختر العربية.
+5. ثبّت Mineclonia من تبويب Content أو انسخ مجلد اللعبة إلى games.
+6. أغلق العميل، ثم استخرج حزمة Mineclonia-Arabic-TR-4ba113d1.zip إلى مجلد اللعبة الذي يحتوي على game.conf، مع دمج mods.
+7. شغّل العميل واختبر الواجهة واللعبة.
 
-للإزالة:
-1. أغلق Luanti.
-2. راجع ARABIC_TRANSLATION_MANIFEST.json لتحديد الملفات التابعة لهذه الحزمة.
-3. أزل ملفات الترجمة التابعة للحزمة فقط من mods/*/locale؛ لا تحذف ترجمات عربية لألعاب أو إضافات أخرى.
-4. لاستعادة ملفات Luanti، أعد النسخ الأصلية من LuantiBackups وفق backup-manifest.json.
-5. لا توجد حالياً أداة إزالة تلقائية كاملة؛ الاستعادة اليدوية من النسخ الاحتياطية هي الطريقة الآمنة.
+## تحديث الترجمة أو إزالتها
 
-## التثبيت الثاني: عميل Luanti بدعم العربية الأصلي
+- عند تثبيت حزمة ترجمة أحدث، أغلق Luanti واستخرجها إلى مجلد Mineclonia مع دمج mods.
+- يحتوي ARABIC_TRANSLATION_MANIFEST.json داخل الحزمة على قائمة ملفات الترجمة ومعلومات المصدر.
+- لإزالة التعريب، احذف ملفات ar.tr وملف PO العربي الذي تضيفه الحزمة فقط من مجلدات mods/*/locale. لا تحذف ترجمات عربية تخص إضافات أخرى.
+- لا تحذف مجلد بيانات Luanti أو مجلد العوالم عند إزالة ملفات الترجمة؛ فهذه بيانات مستخدم منفصلة.
 
-هذا المسار يثبت محرك Luanti المعدّل. بعد تشغيله، ثبّت Mineclonia كلعبة منفصلة.
+## التحقق والبناء من المصدر
 
-### Windows
-1. افتح [Run #119](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/43428203852) ونزّل Artifact رقم 14039541061.
-2. فك ضغط Artifact الخارجي؛ ستجد بداخله luanti-arabic-windows-x64.zip.
-3. فك ضغط ZIP الداخلي كاملاً إلى مجلد جديد وفارغ، ويفضل أن يكون خارج تثبيت Luanti الحالي.
-4. لا تنقل luanti.exe وحده ولا تخلط ملفات الحزمة مع تثبيت آخر؛ أبقِ DLLs وbuiltin والخطوط والموارد معاً.
-5. شغّل bin\luanti.exe.
-6. افتح Settings ثم Language واختر العربية.
-7. ثبّت Mineclonia من تبويب Content، أو ضع مجلد اللعبة الصحيح داخل games في الحزمة ثم أعد فتح قائمة الألعاب.
-8. أنشئ عالماً تجريبياً واختبر القوائم والمخزون والعناوين القصيرة والنصوص التي تجمع العربية والإنجليزية والأرقام.
-9. في أول تشغيل قد تنقل الحزمة ملف المستخدم القديم من %APPDATA%\Minetest إلى مجلد Minetest بجانب ملفات الحزمة. تترك عملية النقل ملف AppData القديم دون تعديل.
-10. إذا كان مجلد Minetest المحمول موجوداً، فلن تدمج عملية التشغيل ملفات AppData فوقه تلقائياً. لا تحذف ملف AppData القديم قبل التأكد من وجود عوالمك وإعداداتك المطلوبة في المجلد الجديد.
+يتحقق GitHub Actions من كتالوج المحرك وترجمات gettext وملفات Lua، ثم يبني العميل على Windows وLinux ويشغّل الاختبارات التالية على النظامين:
 
-### Linux
-1. نزّل Artifact رقم 14037439127 من صفحة Run #119.
-2. فك ضغط Artifact الخارجي، ثم استخرج luanti-arabic-linux-x64.tar.gz الموجود بداخله.
-3. احتفظ ببنية المجلدات كاملة، بما فيها bin وshare والموارد والمكتبات.
-4. شغّل bin/luanti من مجلد الحزمة.
-5. اختر العربية من Settings ثم Language، وثبّت Mineclonia من تبويب Content.
-6. أنشئ عالماً واختبر النص العربي والمختلط. لا تنقل الملف التنفيذي وحده إلى تثبيت مختلف.
+- TestArabicTextLayout: 18 اختباراً.
+- TestFileSys: 16 اختباراً.
 
-### ما اجتاز الاختبار؟
-نجح Run #119 على Windows وLinux في البناء، واختبار TestArabicTextLayout بنتيجة 18/18، واختبار TestFileSys بنتيجة 16/16. كما نجح اختبار حزمة Windows وترحيل ملف مستخدم اصطناعي داخل CI.
-
-هذه النتائج لا تستبدل الاختبار البصري على جهاز فعلي. أعد فحص العناوين القصيرة، وعناصر المخزون، والنصوص الصغيرة، وشريط التقدم والتحميل، والأسطر التي تمزج العربية والإنجليزية والأرقام. لا يُعلن اكتمال قبول الواجهة قبل ذلك.
-
-## استخدام المسارين معاً
-1. ثبّت عميل Luanti المعدّل المناسب لنظامك.
-2. ثبّت Mineclonia داخله كلعبة.
-3. طبّق حزمة ترجمة Mineclonia على مجلد اللعبة وشغّل أداة التفعيل.
-4. اختبر ترجمة اللعبة وواجهة المحرك كلّاً على حدة.
-
-حزمة الترجمة v7 ما زالت تجريبية، ولم يثبت تشغيلها داخل عميل فعلي أو مطابقة مصدرها مع نسخة اللعبة المحلية. احتفظ بنسخة من مجلد اللعبة قبل تثبيتها.
-
-## الفحص والبناء من المصدر
-
-من جذر المستودع، مع Python 3.12:
+كما يولّد حزمة ترجمة Mineclonia ويقارن مخرجات TR مع ملفات PO المصدرية. أوامر الفحص السريع من جذر المستودع:
 
     python -m pip install polib==1.2.0
     python tools/check_po.py
@@ -131,37 +109,27 @@ e851c3055a6dd54e4adc600e3de1c4e769399fba87c8f22d7bf99f8da8c44c94
     python tools/validate_lua_syntax.py
     python tools/validate_arabic_test_source.py
 
-راجع [docs/BUILD_TESTING.md](docs/BUILD_TESTING.md) لتعليمات CMake وvcpkg والبناء والاختبارات والتغليف.
+تفاصيل CMake وvcpkg والبناء والتغليف في [docs/BUILD_TESTING.md](docs/BUILD_TESTING.md).
 
-## خريطة المستودع
+## بنية المستودع
 
 | المسار | المحتوى |
 |---|---|
-| mods/ | ملفات PO العربية المصدرية |
-| tools/ | أدوات الفحص والتحويل والتفعيل والاختبارات |
-| luanti/code/ | مصدر Luanti المعدّل |
-| luanti/5.17.0/ | شجرة مرجعية/اختبارية؛ وجود EXE فيها لا يثبت أنه بُني من HEAD الحالي |
-| luanti/mineclonia-en/ | القوالب الإنجليزية المرجعية |
-| docs/ | الحالة والبنية وخارطة الطريق والبناء والتسليم |
-| .github/workflows/ | فحوص الترجمة وبناء المحرك |
-| GLOSSARY.md | معجم المصطلحات |
-| SOURCE_VERSION.md | لقطة مصدر Mineclonia |
-| SOURCE_TEMPLATES.md | القوالب وبصماتها |
+| luanti/code/ | مصدر Luanti المعدّل الذي يُبنى منه عميل العربية |
+| mods/ | ملفات PO العربية المصدرية لمكونات Mineclonia |
+| tools/ | أدوات فحص PO/Lua، ومحرك توليد ملفات TR |
+| .github/workflows/ | بناء المحرك، اختبار الترجمة، وإصدار Release موحد |
+| docs/ | البنية والحالة وخارطة الطريق وإرشادات الإصدار |
+| GLOSSARY.md | المصطلحات العربية الموحدة |
+| SOURCE_VERSION.md | لقطة مصدر Mineclonia المستخدمة في الترجمة |
+| SOURCE_TEMPLATES.md | قوالب الترجمة وبصماتها |
 
-## القيود المعروفة
-- ترجمة Mineclonia v7 إصدار Pre-release وليست اعتماداً upstream أو دمجاً في Weblate.
-- لم تثبت مطابقة لقطة المصدر مع نسخة اللعبة المحلية release=39603.
-- لم يثبت تشغيل حزمة الترجمة في عميل فعلي.
-- آخر CI للمحرك وجد في هذا الفرع هو Run #119 بتاريخ 13 نوفمبر 2026؛ وهو يثبت الفحوص المسجلة فقط، ولا يثبت القبول البصري على كل الأجهزة.
-- شجرة luanti/5.17.0 المرفقة ليست بديلاً عن Artifact مبني من HEAD الحالي.
-- لا تحذف الخطوط أو ملفات MO/TR أو DLL/EXE لمجرد امتدادها؛ بعضها موارد لازمة أو ملفات مرجعية مقصودة.
+أزلنا شجرة Luanti القديمة luanti/5.17.0/ من المستودع؛ مصدر البناء الوحيد هو luanti/code/. لا تعتمد على ملفات تنفيذية قديمة أو نسخ مرجعية مرفقة.
 
 ## التراخيص والمساهمات
-يحتوي المستودع على مكونات من مشاريع متعددة بتراخيص مختلفة. لا توجد رخصة واحدة تغطي كل ملف تلقائياً. راجع [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) وملفات الترخيص الأصلية قبل إعادة التوزيع.
 
-عند المساهمة:
-- افتح Issue مع خطوات إعادة الإنتاج وإصدار Luanti ونظام التشغيل.
-- عند تعديل PO، حافظ على msgid والعناصر النائبة وصيغ الجمع، والتزم بـGLOSSARY.md.
-- عند تعديل المحرك، اقرأ AGENTS.md والوثائق ذات الصلة وحدّث الوثائق مع التغيير.
+يحتوي المستودع على مصادر وخطوط وموارد من مشاريع مختلفة بتراخيص متعددة. راجع [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) وملفات التراخيص الأصلية قبل إعادة التوزيع. لم يُضف ترخيص جذري موحد دون مراجعة جميع المكونات.
 
-[المستودع](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [Issues](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues) · [Releases](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases)
+للمساهمة في الترجمة، حافظ على msgid والعناصر النائبة وصيغ الجمع واتبع GLOSSARY.md. ولتعديل المحرك، راجع AGENTS.md ووثائق docs/ وحدّث التوثيق مع التغيير.
+
+[المستودع](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [الإصدارات](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases) · [المشكلات](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues)
