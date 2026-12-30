@@ -46,7 +46,7 @@ Lua validator يفحص جميع ملفات Lua في builtin source وbundled tre
     ./bin/luanti --run-unittests --test-module TestArabicTextLayout
 
 المطلوب:
-Module TestArabicTextLayout passed (0 failures / 17 tests)
+Module TestArabicTextLayout passed (0 failures / 18 tests)
 
 ثم cmake --install، والتحقق من bin/luanti ومن builtin/common/settings/dlg_settings.lua ومطابقته للمصدر، ومن NotoSansArabic-Regular.ttf وOFL license. افحص ldd وتأكد من عدم وجود مكتبات runtime بحالة not found، ثم أنشئ tar.gz وارفع Artifact.
 
@@ -61,7 +61,7 @@ Module TestArabicTextLayout passed (0 failures / 17 tests)
     bin/Release/luanti.exe --run-unittests --test-module TestArabicTextLayout
 
 المطلوب:
-Module TestArabicTextLayout passed (0 failures / 17 tests)
+Module TestArabicTextLayout passed (0 failures / 18 tests)
 
 ثم cmake --install. تحقق من bin/luanti.exe، وقارن SHA-256 للـbuiltin المصدر والمعبأ، وتأكد من فاصلة خيار العربية وخط Noto وترخيصه. تحقق من DLLs الخاصة بـRaqm وHarfBuzz وFriBidi وOpenAL وOgg وVorbis قبل ZIP والرفع.
 

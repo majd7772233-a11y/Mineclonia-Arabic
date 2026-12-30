@@ -649,3 +649,33 @@ The Windows trace confirms the first launch copied the seeded AppData cache mark
 
 ### Rendering acceptance boundary
 CI now proves both platforms compile the shared-baseline implementation and the mixed-font regression passes. The user must still retest the fresh Windows package visually: short one-line labels, inventory slots/components, loading/progress text, and a single line mixing Arabic, English and digits. Check for shared baseline and any remaining bottom clipping. If a specific widget still clips, inspect its own bounds/clip rectangle rather than changing the global font metrics again.
+
+
+## 2026-12-30 — Bilingual publication guide and repository hygiene
+
+**Repository:** majd7772233-a11y/Mineclonia-Arabic  
+**Branch:** work/arabic-engine-support  
+**Starting HEAD:** 0140bb03005fb94c313f06a5e5e156d28916f08f  
+**main:** a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d (unchanged)
+
+### Scope
+Documentation and repository hygiene only. No C++, Lua, PO catalogs, package-generation logic, or CI workflow behavior changed.
+
+### Changes
+- Rebuilt README.md as the Arabic public entry point with separate installation paths.
+- Added README.en.md with equivalent English instructions.
+- Added THIRD_PARTY_NOTICES.md and docs/RELEASE_READINESS.md.
+- Added a scoped root .gitignore for editor metadata, Python caches, CMake/vcpkg outputs, local runtime data, and generated packages.
+- Removed the empty luanti/5.17.0/.extracted marker.
+- Removed luanti/5.17.0/minetest.conf, which contained only the generated preference language = ar; the exact path is now ignored.
+
+### Preserved
+All Mineclonia PO files, Luanti source/reference trees, English templates, MO/TR catalogs, fonts and licenses, DLL/EXE resources, scripts, tests, and workflows.
+
+### Evidence and limits
+- Starting refs were re-read: work branch 0140bb03005fb94c313f06a5e5e156d28916f08f; main a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d.
+- Latest recorded engine CI is Run #119 / 43428203852: Windows and Linux passed TestArabicTextLayout 18/18 and TestFileSys 16/16.
+- No new CI was run because this batch does not alter code, catalogs, package logic, or workflows.
+- Desktop Commander device was offline; local checkout and portable-package verification are outstanding.
+- Translation v7 remains a pre-release; its manifest reports runtime_tested=false, and local release=39603 has not been matched to the pinned source snapshot.
+- Real Windows GUI acceptance and translation licensing provenance remain release gates.

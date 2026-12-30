@@ -468,3 +468,33 @@ CI now proves both platforms compile the shared-baseline implementation and the 
 
 
 **Next:** download the Windows Artifact from Run #119 and repeat the user's GUI cases. The visual correction is CI-verified but is not finally accepted until the new package is viewed on Windows and the bottom clipping is confirmed gone.
+
+
+## 2026-12-30 — إعداد وثائق النشر وتنظيف المستودع
+
+**Repository:** majd7772233-a11y/Mineclonia-Arabic  
+**Branch:** work/arabic-engine-support  
+**Starting HEAD:** 0140bb03005fb94c313f06a5e5e156d28916f08f  
+**Protected main:** a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d (unchanged)
+
+هذه دفعة توثيق وتنظيم؛ لا تغيّر C++ أو Lua أو ملفات PO أو منطق توليد الحزم أو Workflows.
+
+### ما أُنجز
+- تحديث README.md كدليل عربي يفصل حزمة ترجمة Mineclonia عن محرك Luanti المعدّل.
+- إضافة README.en.md باللغة الإنجليزية.
+- إضافة .gitignore لمخرجات البناء والبيانات المحلية دون تجاهل موارد التشغيل والترجمة.
+- إضافة THIRD_PARTY_NOTICES.md لتسجيل تعدد التراخيص.
+- إزالة علامة الاستخراج الفارغة luanti/5.17.0/.extracted.
+- إزالة الإعداد المحلي المولد luanti/5.17.0/minetest.conf (language = ar) وإضافة مساره إلى .gitignore.
+
+### الملفات التي احتُفظ بها
+بقيت شجرة Luanti المعدّلة والمرجعية، وقوالب Mineclonia الإنجليزية، وكل ملفات PO/TR/MO والخطوط وتراخيصها وDLL/EXE والسكربتات والاختبارات وWorkflows دون حذف.
+
+### حدود التحقق
+- آخر CI موثق هو Run #119 / 43428203852 على commit d2f2803d56943b5489837209d365a85308e99d7b؛ نجح على Windows وLinux مع TestArabicTextLayout 18/18 وTestFileSys 16/16.
+- لم يُشغّل CI جديد لأن التغيير تنظيمي وتوثيقي.
+- الجهاز المحلي عبر Desktop Commander كان Offline؛ لم يتم فحص نسخة العمل أو مجلد Luanti Portable Test.
+- حزمة الترجمة v7 ما زالت Pre-release، وmanifest يقول runtime_tested=false. مطابقة إصدار اللعبة المحلي release=39603 مع لقطة المصدر غير مثبتة.
+- القبول البصري الفعلي على Windows وحسم ترخيص نصوص الترجمة العربية ما زالا من متطلبات الإصدار.
+
+راجع docs/RELEASE_READINESS.md لقائمة ما تبقى.

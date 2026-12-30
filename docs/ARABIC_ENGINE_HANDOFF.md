@@ -249,3 +249,20 @@ Windows Artifact 14039541061 (20,685,467 bytes, SHA-256 c8400dc4340a1390328a03eb
 Run #119 verifies first-launch migration, second startup, world discovery beneath the portable profile, spaces in package paths, AppData immutability, stale staging preservation and no-merge behavior when a portable profile already exists.
 
 **Next exact task:** user-side visual acceptance of the fresh Windows ZIP. Inspect short labels, inventory text, loading/progress text and mixed Arabic/English/digit lines. Confirm the baseline is shared and no glyph bottoms are clipped. If an individual fixed-size widget still clips, trace its element height and clipping rectangle. Do not start general font restyling before these observations.
+
+
+## 2026-12-30 — Publication docs and hygiene completed
+
+Public documentation now has Arabic and English entry points: README.md and README.en.md. THIRD_PARTY_NOTICES.md records the mixed upstream licensing, and docs/RELEASE_READINESS.md records cleanup decisions and open release gates.
+
+Repository hygiene:
+- Root .gitignore excludes local build/cache/user-data outputs using scoped rules.
+- Removed the empty luanti/5.17.0/.extracted marker.
+- Removed generated luanti/5.17.0/minetest.conf (language = ar); this exact path is ignored.
+- No source, translation catalog, binary, font, or license asset was removed.
+
+Starting refs: work/arabic-engine-support at 0140bb03005fb94c313f06a5e5e156d28916f08f; main at a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d (leave unchanged).
+
+Last recorded engine CI remains Run #119 / 43428203852. It passed Windows and Linux builds, TestArabicTextLayout 18/18, TestFileSys 16/16, and package upload. This documentation/hygiene batch does not have a new CI run.
+
+**Next actual work:** once the Windows device is online, inspect the local checkout and the ready-made Luanti Portable Test directory against this repository state. Then run the packaged client and record the visual acceptance cases in docs/RELEASE_READINESS.md. Do not claim full public-release readiness until GUI acceptance, runtime translation testing, and translation-license provenance are resolved.
