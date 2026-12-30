@@ -1,3 +1,11 @@
+## الحالة الحالية — 2026-12-30
+
+الإصدار المستقر [Mineclonia Arabic v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) منشور. بوابات CI الحالية: Windows/Linux، Arabic layout 18/18، FileSys 16/16، حزمة ترجمة 163 وحدة، وSHA-256 للأصول. أرقام الاختبارات الأقدم في الأقسام التالية تمثل لقطات تاريخية عند وقت تشغيلها.
+
+المتبقي في هذه الخارطة هو قبول ما بعد الإطلاق على جهاز حقيقي والتفاعل البصري ومراجعة التراخيص؛ لا تجعلها تبدو كأن الإصدار لم ينشر.
+
+---
+
 # خارطة الطريق
 
 ## P0 — CI وLua validator
@@ -45,9 +53,17 @@
 - [ ] fallback glyphs وemoji وsupplementary Unicode وcombining marks.
 - [ ] Android بعد استقرار Desktop.
 
-## Definition of Done
+## Definition of Done — stable release v1.0.0
 
-الـDesktop CI والحزمتان اجتازتا Run #109، لكن دعم العربية لا يكتمل إلا بعد GUI/interaction verification فعلي وتوثيق النتائج أو الأخطاء المتبقية.
+اكتملت بوابات الإصدار التقني: تحقق المصدر والكتالوجات، بناء Windows/Linux، Arabic layout 18/18، FileSys 16/16، تغليف الحزم ونشر Release المستقر. انظر [RELEASE_READINESS.md](RELEASE_READINESS.md) للأدلة وروابط الأصول.
+
+المهام التالية هي قبول ما بعد الإطلاق وليست ادعاء بأن إصدار v1.0.0 لم ينشر:
+- قبول GUI بصري على حزمة Windows المنشورة نفسها.
+- اختبار تفاعل الحقول والنسخ/اللصق والتحديد ولوحة المفاتيح.
+- مراجعة بيانات المستخدم والتخزين المحمول على الجهاز الفعلي.
+- حسم provenance/licensing للمحتوى قبل توسيع المساهمات أو اختيار ترخيص موحد.
+
+Android خارج نطاق v1.0.0، ولا يوصف كهدف مدعوم حتى تتوفر اعتمادياته واختباراته الفعلية.
 
 ## Windows portable profile — four implementation phases
 
@@ -252,4 +268,4 @@ Release pipeline:
 3. Generate the translation ZIP from PO using pinned Mineclonia and translation-tools revisions; verify runtime coverage and exact PO-to-TR output.
 4. On main pushes only, publish one stable GitHub Release with both client packages, the Mineclonia translation ZIP, and SHA-256 sums.
 
-The new combined workflow must pass a full PR check before merge. Release publication remains pending the successful main run and asset verification.
+تم نشر v1.0.0 والتحقق من أصوله. التشغيل المصدر Run #129 نجح في جميع وظائف البناء والاختبار والتغليف؛ تعثرت خطوة Release بسبب checkout، ثم نجح نشر الأصول نفسها في Run 52784367511. أضيف checkout إلى وظيفة النشر الأصلية وأزيل Workflow الاسترداد المؤقت بعد استخدامه.

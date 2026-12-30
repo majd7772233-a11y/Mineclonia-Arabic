@@ -1,42 +1,43 @@
 # Third-party notices and licensing
 
-This repository combines Mineclonia translation data, a modified Luanti engine source tree, and third-party fonts and assets. **Do not assume that one license applies to every file in this repository.**
+This repository combines a modified Luanti engine, Mineclonia-derived translation data, fonts, libraries, and other upstream material. **No single license is assumed to cover every file in this repository.**
 
-## Mineclonia source and translation templates
+## Mineclonia source and translation data
 
 - Upstream project: https://codeberg.org/mineclonia/mineclonia
-- Source mirror used for the current translation snapshot: https://github.com/ZenonSeth/mineclonia-mirror
-- Pinned source commit: 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da
-- Upstream legal notice: https://github.com/mineclonia-mirror/mineclonia/blob/main/LEGAL.md
+- Source mirror used for the published translation snapshot: https://github.com/ZenonSeth/mineclonia-mirror
+- Pinned source commit: `4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da`
+- Upstream legal notice: https://github.com/mineclonia/mineclonia/src/branch/main/LEGAL.md
 
-Some Mineclonia components may carry component-specific notices. Retain and review those notices instead of assigning a blanket license to every mod.
+The pinned upstream legal notice identifies the Mineclonia source code as GPL-3.0-or-later and explains that individual mods may carry different notices. It also distinguishes source-code licensing from texture, sound, and other media licensing. Review the notice and the relevant mod directory before reusing a particular file.
 
-The Arabic PO files are translation data derived from upstream Mineclonia message catalogs. This repository does not currently declare a separate root-level license for the authored Arabic translation text. Confirm the relevant rights and intended license with the translation author/upstream project before redistributing the translation as a separately licensed work.
+The Arabic PO catalogs are translation data derived from upstream Mineclonia message catalogs. The release manifest identifies the source snapshot and the exact package contents. This repository does not currently publish a separate root-level license for the authored Arabic translation text, and this file does not assign a new license to it. Do not infer that the license of one mod, the engine, or an asset applies to all translation files. Any separate reuse or relicensing of the PO work should be based on the relevant upstream terms and a clear rights review.
+
+The published translation archive contains 162 generated `.ar.tr` runtime catalogs and one native PO catalog for plural/context-sensitive messages. The PO files under `mods/` are the reviewable source; generated TR files are distribution output.
 
 ## Luanti engine source and assets
 
-The modified engine source is under luanti/code. Preserve its upstream license and attribution files, especially:
-- luanti/code/COPYING.LESSER — source-code license notice (GNU LGPL version 2.1 or later).
-- luanti/code/LICENSE.txt — license and attribution inventory for Luanti textures and sounds.
-- luanti/code/README.md — project and build information.
-- license and attribution files inside luanti/code/lib, luanti/code/irr, and other bundled components.
+The modified engine source is under `luanti/code`. Preserve its upstream license and attribution files, especially:
+- `luanti/code/COPYING.LESSER` — Luanti source-code license notice (GNU LGPL 2.1 or later).
+- `luanti/code/LICENSE.txt` — Luanti media and attribution inventory.
+- `luanti/code/README.md` — project and build information.
+- License and attribution files in `luanti/code/lib`, `luanti/code/irr`, and other bundled components.
 
-The engine source license and the media/asset notices are separate. Read the complete source license files before redistributing modified binaries or source bundles.
+The engine source license and media/asset notices are separate. Keep all notices needed by redistributed source and binary packages. This summary does not replace the complete upstream license texts.
 
 ## Fonts
 
-- Noto Sans Arabic: SIL Open Font License 1.1. Preserve luanti/code/fonts/NotoSansArabic-OFL.txt.
+- Noto Sans Arabic: SIL Open Font License 1.1. Preserve `luanti/code/fonts/NotoSansArabic-OFL.txt`.
 - Arimo and Cousine: the Luanti license inventory identifies these fonts under Apache License 2.0. Keep the attribution and license text supplied by the source distribution.
 
 Do not remove font notices when packaging the engine.
 
 ## Project-level license status
 
-No repository-wide LICENSE file is added by this cleanup. The repository includes multiple upstream works and translation content whose license provenance must be resolved before selecting a single license for the combined repository. Add a future root-level license only after the project's original contributions and all included third-party components have been reviewed.
+There is no repository-wide `LICENSE` file at this time. That is deliberate: the repository contains multiple upstream works, generated translation data, original project changes, and assets with different licensing terms. A single root license must not be added until file provenance and redistribution rights have been reviewed and the intended terms for original contributions have been chosen.
 
-This notice is an inventory aid, not legal advice. The upstream license files remain authoritative.
-
+For contributions, state the author, origin, and applicable license or permission. See [CONTRIBUTING.md](CONTRIBUTING.md). This inventory is not legal advice; upstream license files and notices remain authoritative.
 
 ## Removed legacy Luanti bundle
 
-The old luanti/5.17.0 reference/runtime tree was removed because it did not contain native Arabic shaping and was not the source used for the current rebuilt client. The distributable client is built from luanti/code. Its third-party notices, font licenses, and library licenses remain in the source tree and in the platform packages.
+The old `luanti/5.17.0/` reference/runtime tree is no longer part of the project. The distributable client is built from `luanti/code/`; its third-party notices, font licenses, and library licenses remain in the source tree and platform packages.

@@ -1,42 +1,45 @@
-# Mineclonia Arabic — Handoff
+# Mineclonia Arabic — نقطة التسليم الحالية
 
-## Repository state
+آخر تحديث: 2026-12-30  
+المستودع: `majd7772233-a11y/Mineclonia-Arabic`  
+الفرع المعتمد: `main`  
+رأس `main` قبل تحديث التوثيق الحالي: `d4cb6ed8945eaa207270a9fc26c85fc6a992cab0`
 
-- Repository: majd7772233-a11y/Mineclonia-Arabic.
-- Default branch: main.
-- Current main HEAD at handoff preparation: 8b85140ed73b509e0e7f1fe0bd8ed22a50e25220.
-- PR #1 was merged successfully.
-- Main push workflow: Run #127 / 52706995635.
+## الحالة
 
-## Validated build evidence
+الإصدار المستقر **v1.0.0 منشور**:
+https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0
 
-PR Run #126 / 52705087944 passed completely on c240da7:
-- Catalog, gettext, Lua, and C++ test-registration checks passed.
-- Mineclonia translation package generated and checksum validated.
-- Linux and Windows clients built and packaged.
-- TestArabicTextLayout: 18/18 on both.
-- TestFileSys: 16/16 on both.
-- Windows and Linux Artifacts were downloaded and inspected; executable, Arabic fonts, license files and resources were present.
+حزم الإصدار السبعة مرفوعة: عميل Windows x64 وعميل Linux x64 وحزمة الترجمة، مع SHA-256 مستقلة وملف `SHA256SUMS.txt`.
 
-Main Run #127 currently:
-- Scheduling validation: success.
-- Catalog/Lua validation: success.
-- Translation package: success.
-- Windows and Linux are still running vcpkg manifest dependency installation.
-- The main-only Release job has not run yet.
+## أحدث أدلة البناء والنشر
 
-## Final installer documentation refinement
+- Run #129 / `52776344798`: وظائف التحقق والكتالوجات والترجمة وبناء Windows وLinux واختباراتهما وتغليفهما نجحت. فشل نشر Release الأول فقط لغياب checkout في مجلد النشر.
+- Run الاسترداد `52784367511`: نجح في التحقق من وظائف المصدر وتنزيل Artifacts الثلاثة وإعادة إنشاء checksums ونشر الإصدار.
+- اختبارات Windows وLinux: Arabic layout 18/18 وFileSys 16/16 على كل منصة.
+- أضيف checkout إلى وظيفة النشر الأصلية، ثم أزيل Workflow الاسترداد المؤقت بعد انتهاء الحاجة إليه.
 
-A prepared source blob updates tools/build_tr_package.py (blob 2c07751d65f541fd86a454db4933ecfdcf740ee9). It replaces the generated INSTALL_ARABIC.txt with clear steps to download/extract the Arabic Luanti client, select Arabic, install Mineclonia, merge mods, and update/remove the translation. The text avoids historical compatibility notes and internal maintenance history.
+## الملفات والمصادر
 
-After Run #127 finishes:
-1. Commit the builder update and release-readiness/worklog/state documentation on main as a child of 8b85140.
-2. Let the main workflow build Windows, Linux and translation packages again.
-3. Inspect the generated INSTALL_ARABIC.txt inside the new translation Artifact.
-4. Verify main's stable Release mineclonia-arabic-native-v1.0.0 and all Windows/Linux/translation/checksum assets.
-5. Update the clean local checkout D:\MyApps\Mineclonia-Arabic using fast-forward only, if Desktop Commander remains available.
-6. Leave D:\Programs\Luanti Portable Test and all Mineclonia worlds untouched.
+- مصدر محرك Luanti الوحيد: `luanti/code/`.
+- ملفات الترجمة المصدرية: ملفات PO في `mods/`.
+- حزمة التوزيع: 162 ملف TR وملف PO واحد.
+- دليل اللاعب المرفق: `INSTALL_ARABIC.txt`.
+- manifest: `ARABIC_TRANSLATION_MANIFEST.json`.
+- التوثيق العام: `README.md` و`README.en.md`.
 
-## Local device
+## الخطوات المتبقية — ما بعد الإطلاق
 
-DESKTOP-QOQVGNI was reachable. D:\MyApps\Mineclonia-Arabic was clean on main at old HEAD a738a6b when last checked. No local project or game data was modified.
+1. تشغيل حزمة Windows المنشورة نفسها على جهاز Windows حقيقي وتسجيل نتيجة فتح القائمة واختيار العربية وتشغيل Mineclonia.
+2. مراجعة النص المختلط والحقول والقصّ والنسخ/اللصق والتحديد بالفأرة ولوحة المفاتيح. لا تُجر تغييرات عامة في مقاييس الخط دون مشكلة موثقة.
+3. فحص التخزين المحمول عملياً: إنشاء عالم وحفظ إعدادات وسجلات ولقطات وموارد، والتأكد من عدم إفساد ملف المستخدم القديم أو الكتابة إليه دون قصد.
+4. استكمال مراجعة تراخيص وترخيص ملفات PO والمكونات قبل توسيع المساهمات أو إضافة ترخيص موحد.
+5. تحديد إعدادات حماية `main` والإبلاغ الخاص عن الثغرات في GitHub.
+
+## حدود يجب الحفاظ عليها
+
+- لا تصف اختبار المالك اليدوي على `release=39603` بأنه CI أو اختبار تلقائي.
+- لقطة قوالب PO مثبتة عند `4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da`، ولم تُثبت مطابقتها الكاملة لشجرة اللعبة المحلية.
+- لا تدّع دعم Android في الإصدار الحالي.
+- لا تضف ترخيصاً جذرياً عاماً قبل حسم مصدر كل مجموعة ملفات وحقوقها.
+- لا تلمس مجلدات تثبيت Luanti أو عوالم المستخدم أثناء تحديث المستودع.

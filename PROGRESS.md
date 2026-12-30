@@ -1,5 +1,20 @@
 # تقدم التعريب
 
+## آخر حالة — 2026-12-30 · Mineclonia Arabic v1.0.0 منشور
+
+الإصدار المستقر [Mineclonia Arabic v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) متاح الآن. يضم عميل Windows x64 وLinux x64 وحزمة ترجمة Mineclonia، إضافة إلى ملفات SHA-256.
+
+اجتاز Run #129 وظائف التحقق والبناء والاختبارات والتغليف على النظامين:
+- TestArabicTextLayout: 18/18 على Windows وLinux.
+- TestFileSys: 16/16 على Windows وLinux.
+- حزمة الترجمة: 162 TR + 1 PO، و163 وحدة، و5,018 رسالة.
+- تم فحص ZIP الترجمة النهائي، ووجود INSTALL_ARABIC.txt وARABIC_TRANSLATION_MANIFEST.json ومطابقة SHA-256.
+- نشر Release تحقق بنجاح في Run 52784367511.
+
+بقي قبول واجهة GUI والتخزين على جهاز Windows فعلي، والتفاعل المتقدم للنص المختلط، ومراجعة التراخيص قبل فتح باب مساهمات أوسع. راجع [RELEASE_READINESS.md](docs/RELEASE_READINESS.md) للحالة الكاملة.
+
+## الأرشيف التاريخي
+
 > ## نقطة حالة محرك Luanti — 2026-11-13 · Run #118 ناجح؛ قبول Windows الفعلي هو التالي
 >
 > Branch: `work/arabic-engine-support`; tested source commit: `8896f0f3eaa7ca19a97bd0cfcfcfac5a05bf7192`; protected `main`: `a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d` (unchanged).

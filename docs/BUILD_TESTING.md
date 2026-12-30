@@ -1,5 +1,18 @@
 # البناء والاختبار والتحقق
 
+> **الحالة الحالية — 2026-12-30:** الإصدار المستقر v1.0.0 منشور. اجتاز Run #129 بناء Windows وLinux واختباراتهما وتغليفهما: Arabic layout 18/18 وFileSys 16/16 على النظامين. نجح نشر الإصدار عبر Run `52784367511`. تفاصيل الأصول والبصمات وحدود الاختبار في [RELEASE_READINESS.md](RELEASE_READINESS.md). التفاصيل التاريخية الأقدم أدناه محفوظة كسجل وليست بوابات مفتوحة للإصدار المنشور.
+
+## سير العمل الحالي
+
+يتكون `.github/workflows/build-luanti-arabic-engine.yml` من:
+- `workflow-sanity` و`catalog-validation`.
+- `linux`: بناء x64 على Ubuntu مع CMake/Ninja وvcpkg.
+- `windows`: بناء x64 باستخدام Visual Studio 2022 وMSVC.
+- `translation-package`: استخراج نصوص Mineclonia، وتحويل PO إلى TR، والتحقق من التغطية وملفات الحزمة.
+- `release`: يعمل عند push إلى `main` فقط بعد نجاح Linux وWindows وحزمة الترجمة؛ يبدأ بـcheckout للمستودع، ثم ينزل الأصول ويتحقق منها وينشر Release واحداً مع SHA-256.
+
+حزم v1.0.0 الحالية Windows x64 وLinux x64. لا يدّعي هذا الدليل دعم Android في الإصدار المنشور.
+
 ## Workflow
 
 يتكون .github/workflows/build-luanti-arabic-engine.yml من وظائف التحقق والبناء والتوزيع:
@@ -237,3 +250,17 @@ Visual acceptance remains pending on the user's Windows installation: recheck sm
 ## دليل التثبيت المرفق بحزمة الترجمة
 
 ينشئ tools/build_tr_package.py ملف INSTALL_ARABIC.txt داخل حزمة الترجمة. يجب أن يشرح هذا الملف خطوات تنزيل عميل Luanti العربي، واختيار العربية، وتثبيت Mineclonia، ودمج مجلد mods، ثم تحديث الترجمة وإزالتها بأمان. افحص النسخة المولدة من الملف داخل Artifact النهائي، وليس نص المصدر فقط.
+
+
+## Run #129 وRelease v1.0.0 — 2026-12-30
+
+- Build run: [52776344798](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52776344798)، source commit `f7716442162aa5c8381f8de3a87c4cecb2c73575`، attempt 2.
+- Workflow sanity، engine catalog/source validation، translation package، Windows x64، وLinux x64: success.
+- TestArabicTextLayout: 18/18 على Windows وLinux.
+- TestFileSys: 16/16 على Windows وLinux.
+- Artifact IDs: Linux `18252141547`، Windows `18251338782`، translation `18252076753`.
+- أول Release step تعثر بسبب عدم وجود checkout في مجلد النشر؛ لم يكن فشل بناء. Recovery run `52784367511` نجح بعد التحقق من الوظائف الأربع وتنزيل Artifacts نفسها وإعادة إنشاء checksums.
+- عولج السبب في الوظيفة الأصلية بإضافة checkout للمستودع وتحديد `--repo "$GITHUB_REPOSITORY"` صراحةً. أزيل Workflow الاسترداد المؤقت.
+- Release assets وSHA-256 موثقة في `docs/RELEASE_READINESS.md`.
+
+نجاح build/test/package لا يثبت وحده وجود صفحة Release؛ تحقق من tag وكل الأصول السبعة بعد كل نشر.

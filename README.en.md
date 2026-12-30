@@ -1,92 +1,110 @@
 # Mineclonia Arabic
 ### Explore Mineclonia in Arabic, with native Arabic support in Luanti
 
-I built **Mineclonia Arabic** to bring a complete Arabic experience to Mineclonia. It goes beyond translating words: Arabic support is integrated into the engine so letters shape and connect correctly, text flows from right to left, and Arabic works naturally alongside English and numbers throughout the interface and the game.
+I built **Mineclonia Arabic** to bring a complete Arabic experience to Mineclonia. It goes beyond translating words: Arabic support is integrated into the Luanti engine so letters shape and connect correctly, text flows from right to left, and Arabic works naturally alongside English and digits throughout the interface and game.
 
-This project brings together engine-level development and a substantial effort to translate and review the game's content. I'm proud of how far it has come, and of having played Mineclonia myself in Arabic on the version I use.
+The project combines engine-level development with a substantial translation and review effort. I'm proud of how far it has come, and of having played Mineclonia in Arabic on the version I use.
 
-[العربية](README.md) · [English](README.en.md) · [Downloads and releases](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases)
+[العربية](README.md) · [English](README.en.md) · [Stable release v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0)
 
 ## What makes this project special?
 
-### Arabic support inside the engine
+### Native Arabic support in the engine
 
-I rebuilt the Luanti client with technologies dedicated to Arabic text processing:
+The rebuilt Luanti client includes technologies dedicated to Arabic text processing:
 
-- **Arabic shaping:** letters are rendered in their correct connected forms according to their position in a word.
+- **Arabic shaping:** letters render in their correct connected forms according to their position in a word.
 - **Bidirectional text (BiDi):** Arabic, English, digits, and punctuation can appear together on the same line.
-- **Font fallback:** Noto Sans Arabic is included to provide clear coverage for Arabic characters.
-- **Text layout and editing:** line layout, height calculations, and mixed-script text handling are improved across interface elements and text fields.
+- **Font fallback:** Noto Sans Arabic is included for clear Arabic glyph coverage.
+- **Text layout and editing:** line baselines, line height, and mixed-script text handling are improved across interface elements and text fields.
 
-The implementation uses Raqm, HarfBuzz, FriBidi, and FreeType, with dedicated tests for Arabic shaping and text layout.
+The implementation uses Raqm, HarfBuzz, FriBidi, and FreeType, with dedicated Arabic shaping and layout regression tests.
 
 ### Mineclonia translation
 
-I prepared a broad Arabic translation covering the game's content and modules:
+The Arabic translation covers the game's modules and content:
 
 - **163 translation modules.**
-- **162 runtime catalogs** in ar.tr format, plus a native PO catalog for content that needs plural forms and contexts.
+- **162 runtime catalogs** in `.ar.tr` format, plus one native PO catalog for plural forms and contexts.
 - **5,018 translated messages** in the pinned source-template snapshot.
-- Reviewed terminology and names for tools, blocks, and items to keep the Arabic clear and consistent.
+- Reviewed terminology for tools, blocks, and items to keep the Arabic clear and consistent.
 
 I tested the translation myself while playing. That hands-on experience was an important part of reviewing and refining the text.
 
-## Downloads
+## Downloads — stable release v1.0.0
 
-I prepare releases that bring together the native Arabic Luanti client and the Mineclonia translation package. Platform builds, the translation archive, and SHA-256 checksums are published on the releases page:
+The stable release is available now. Download the client for your operating system and the Mineclonia translation package:
 
-**[Open Mineclonia Arabic releases](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases)**
-
-Each release will include:
-
-| File | Contents |
+| File | Download |
 |---|---|
-| luanti-arabic-windows-x64.zip | Native Arabic Luanti client for Windows 64-bit |
-| luanti-arabic-linux-x64.tar.gz | Native Arabic Luanti client for Linux 64-bit |
-| Mineclonia-Arabic-TR-4ba113d1.zip | Arabic translation files for Mineclonia |
-| SHA256SUMS.txt and sha256 files | Download integrity verification |
+| Windows x64 client | [luanti-arabic-windows-x64.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-windows-x64.zip) |
+| Linux x64 client | [luanti-arabic-linux-x64.tar.gz](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-linux-x64.tar.gz) |
+| Mineclonia Arabic translation | [Mineclonia-Arabic-TR-4ba113d1.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) |
+| Checksums | [SHA256SUMS.txt](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/SHA256SUMS.txt) |
+
+[View the release page and all assets](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0)
+
+**Platforms in v1.0.0:** Windows x64 and Linux x64. This release does not include an Android package.
 
 ## Windows installation
 
-1. Open the [releases page](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases) and download the Windows package.
-2. Extract the complete archive into its own folder, keeping the original file and directory structure.
-3. Run bin\luanti.exe.
-4. Open Settings, then Language, and choose Arabic [ar].
-5. Install Mineclonia from the client's Content tab, or place the game folder inside games.
-6. Close the client, download the Mineclonia translation package, and extract it into the game folder containing game.conf.
-7. When asked to merge the mods folder, choose merge so your existing add-ons remain available.
-8. Reopen Luanti and launch Mineclonia.
+1. Download the [Windows x64 package](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-windows-x64.zip) and extract the complete archive into its own folder.
+2. Run `bin\\luanti.exe` from the extracted folder.
+3. Open Settings, then Language, and choose Arabic `[ar]`.
+4. Install Mineclonia from the Content tab, or place the game folder inside `games`.
+5. Close Luanti completely.
+6. Download the [Mineclonia translation package](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) and extract it into the game folder containing `game.conf`.
+7. When asked to merge the `mods` folder, choose merge. Do not replace the entire game folder.
+8. Reopen the Arabic Luanti client and launch Mineclonia.
 
 ## Linux installation
 
-1. Download the Linux package from the [releases page](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases).
-2. Extract the complete archive into its own directory.
-3. Run bin/luanti.
-4. Open Settings, then Language, and choose Arabic.
-5. Install Mineclonia from the Content tab, or place the game folder inside games.
-6. Extract the translation package into the Mineclonia directory containing game.conf, merging the mods folder.
-7. Launch the game and enjoy Mineclonia in Arabic.
+1. Download the [Linux x64 package](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-linux-x64.tar.gz) and extract the complete archive into its own directory.
+2. Run `bin/luanti`.
+3. Open Settings, then Language, and choose Arabic.
+4. Install Mineclonia from the Content tab, or place the game folder inside `games`.
+5. Close Luanti and extract the [translation package](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) into the Mineclonia directory containing `game.conf`, merging the `mods` folder.
+6. Reopen the client and launch the game.
 
 ## Verify your downloads
 
-After downloading a ZIP package, verify its SHA-256 on Windows with PowerShell:
+Download `SHA256SUMS.txt` into the same directory as the three release archives.
 
-    Get-FileHash .\Mineclonia-Arabic-TR-4ba113d1.zip -Algorithm SHA256
+On Linux:
 
-Compare the resulting value with the supplied sha256 file or SHA256SUMS.txt included with the release.
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+On Windows PowerShell:
+
+```powershell
+Get-Content .\\SHA256SUMS.txt | ForEach-Object {
+    $parts = $_ -split '\\s+', 2
+    $expected = $parts[0].ToLowerInvariant()
+    $file = $parts[1].TrimStart('*')
+    $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) { throw "SHA-256 mismatch: $file" }
+    Write-Host "OK $file"
+}
+```
+
+All three archives must be present in that directory before running the check.
+
+## Translation source and compatibility
+
+The package is generated from the Arabic PO files against the pinned Mineclonia source snapshot at commit `4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da`; that snapshot's README reports version `0.123.0`. The project owner confirmed manual in-game testing on an installed Mineclonia copy reporting `release=39603`. A complete Git-tree comparison between that local installation and the pinned snapshot has not been recorded; see `ARABIC_TRANSLATION_MANIFEST.json` inside the translation archive for the precise scope.
 
 ## Development and contributions
 
-I keep PO files as reviewable translation sources, generate the runtime catalogs from them, and validate the results before publication. The Arabic Luanti client is built on Windows and Linux, with Arabic text-layout and filesystem tests running through GitHub Actions.
-
-For source builds, see the [build and testing guide](docs/BUILD_TESTING.md). Shared Arabic terminology is documented in GLOSSARY.md, and the Mineclonia template snapshot is recorded in SOURCE_VERSION.md.
+PO files are the reviewable translation source; runtime catalogs are generated and validated in CI. Do not edit generated TR files by hand. See [CONTRIBUTING.md](CONTRIBUTING.md), the [Arabic glossary](GLOSSARY.md), and the [build and testing guide](docs/BUILD_TESTING.md).
 
 ## Credits and licensing
 
-This project uses open-source technologies and components, and preserves their authors' notices and licenses in the repository and distribution packages. Details are available in THIRD_PARTY_NOTICES.md and the accompanying license files.
+Third-party notices and license files are preserved in the repository and distribution packages. No single license is assumed to cover every file; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the included notices. This is an unofficial community distribution, not a Mojang-endorsed release or a replacement for the original Mineclonia project.
 
 ---
 
 **Mineclonia Arabic** is a project I continue to refine with care, so that playing in Arabic feels natural and enjoyable—from the first menu to the smallest detail inside the world.
 
-[GitHub repository](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [Releases](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases) · [Report an issue](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues)
+[GitHub repository](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [Stable release](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) · [Report an issue](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues) · [Security policy](SECURITY.md)
