@@ -40,6 +40,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Test vcpkg license notice collector
+        run: python -m unittest discover -s tools -p "test_package_vcpkg_licenses.py"
       - name: Validate built-in Arabic and engine gettext catalogs
         run: python tools/validate_luanti_arabic.py
       - name: Validate engine PO formatting
@@ -191,6 +193,24 @@ jobs:
           package="$GITHUB_WORKSPACE/artifacts/linux"
           mkdir -p "$package"
           cmake --install build --prefix "$package"
+          python ../../tools/package_vcpkg_licenses.py \
+            --installed-dir build/vcpkg_installed/x64-linux \
+            --output "$package/doc/third-party/vcpkg" \
+            --triplet x64-linux \
+            --required-port libraqm \
+            --required-port harfbuzz \
+            --required-port fribidi \
+            --required-port freetype \
+            --fail-on-missing
+          test -s "$package/doc/COPYING.LESSER"
+          test -s "$package/doc/LICENSE.txt"
+          test -s "$package/doc/THIRD_PARTY_NOTICES.md"
+          test -s "$package/doc/third-party/irr/LICENSE"
+          test -s "$package/doc/third-party/lstrpack/LICENSE.txt"
+          test -s "$package/doc/third-party/lua/COPYRIGHT"
+          for port in libraqm harfbuzz fribidi freetype; do
+            test -s "$package/doc/third-party/vcpkg/$port/copyright"
+          done
           test -x "$package/bin/luanti"
           menu_source="builtin/common/settings/dlg_settings.lua"
           menu_installed="$package/builtin/common/settings/dlg_settings.lua"
@@ -352,6 +372,24 @@ jobs:
           New-Item -ItemType Directory -Force -Path $package | Out-Null
           cmake --install build --config Release --prefix $package
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ../../tools/package_vcpkg_licenses.py --installed-dir build/vcpkg_installed/x64-windows --output "$package/doc/third-party/vcpkg" --triplet x64-windows --required-port libraqm --required-port harfbuzz --required-port fribidi --required-port freetype --fail-on-missing
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($notice in @(
+            "doc/COPYING.LESSER",
+            "doc/LICENSE.txt",
+            "doc/THIRD_PARTY_NOTICES.md",
+            "doc/third-party/irr/LICENSE",
+            "doc/third-party/lstrpack/LICENSE.txt",
+            "doc/third-party/lua/COPYRIGHT",
+            "doc/third-party/vcpkg/libraqm/copyright",
+            "doc/third-party/vcpkg/harfbuzz/copyright",
+            "doc/third-party/vcpkg/fribidi/copyright",
+            "doc/third-party/vcpkg/freetype/copyright"
+          )) {
+            if (-not (Test-Path -LiteralPath (Join-Path $package $notice) -PathType Leaf)) {
+              throw "Release package is missing licensing notice: $notice"
+            }
+          }
           $menuSource = Join-Path $PWD "builtin/common/settings/dlg_settings.lua"
           $menuInstalled = Join-Path $package "builtin/common/settings/dlg_settings.lua"
           if (-not (Test-Path -LiteralPath $menuInstalled -PathType Leaf)) {
@@ -819,10 +857,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="mineclonia-arabic-native-v1.0.0"
+          TAG="mineclonia-arabic-native-v1.0.1"
           NOTES="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES" <<'EOF'
-          Mineclonia Arabic — a complete Arabic experience for Mineclonia
+          Mineclonia Arabic v1.0.1 — native Arabic Luanti client with complete distribution notices
 
           I'm proud to share this release of Mineclonia Arabic: a rebuilt Luanti client with native Arabic text shaping and bidirectional layout, together with the Arabic translation of Mineclonia.
 
@@ -846,11 +884,14 @@ jobs:
           3. Extract the Mineclonia Arabic translation ZIP into the game folder containing game.conf, merging the mods directory.
           4. Open the rebuilt client, select Arabic under Settings > Language, and launch Mineclonia.
 
+          v1.0.1 packaging update:
+          Both client archives now include the Luanti LGPL license text, the Luanti media and attribution inventory, notices for bundled source components, and copyright/license notices for every installed vcpkg port used by the build. CI fails packaging if any installed vcpkg port notice is missing.
+
           Thank you for trying Mineclonia Arabic and for helping make Arabic gaming more accessible.
           EOF
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.1" --notes-file "$NOTES"
           else
-            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.1" --notes-file "$NOTES"
           fi

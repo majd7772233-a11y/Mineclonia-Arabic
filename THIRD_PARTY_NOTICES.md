@@ -41,3 +41,18 @@ For contributions, state the author, origin, and applicable license or permissio
 ## Removed legacy Luanti bundle
 
 The old `luanti/5.17.0/` reference/runtime tree is no longer part of the project. The distributable client is built from `luanti/code/`; its third-party notices, font licenses, and library licenses remain in the source tree and platform packages.
+
+
+## Client-package licensing inventory
+
+A post-publication audit of v1.0.0's Windows and Linux archives found that the font notices were present but the package omitted the main Luanti COPYING.LESSER and LICENSE.txt files, as well as the installed vcpkg port copyright notices. This is a packaging omission; it does not alter the source repository's existing license files.
+
+The v1.0.1 packaging workflow is being corrected to include:
+- doc/COPYING.LESSER and doc/LICENSE.txt.
+- doc/THIRD_PARTY_NOTICES.md.
+- The bundled Irrlicht, lstrpack, and Lua notices under doc/third-party/.
+- The copyright notice from every installed vcpkg port under doc/third-party/vcpkg/<port>/copyright, plus a SHA-256 manifest.
+
+The build fails if an installed vcpkg port has no recognizable notice or if an Arabic shaping dependency (Raqm, HarfBuzz, FriBidi, or FreeType) is missing its notice. The font license files continue to ship under fonts/.
+
+Until v1.0.1 passes both platform packaging gates, do not claim that the v1.0.0 client archives contain the complete licensing inventory. No repository-wide license is created: each upstream file retains its own terms.

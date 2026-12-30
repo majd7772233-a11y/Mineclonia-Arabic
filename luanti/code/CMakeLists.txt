@@ -265,6 +265,16 @@ install(FILES "doc/client_lua_api.md" DESTINATION "${DOCDIR}" COMPONENT "Docs")
 install(FILES "doc/menu_lua_api.md" DESTINATION "${DOCDIR}" COMPONENT "Docs")
 install(FILES "doc/texture_packs.md" DESTINATION "${DOCDIR}" COMPONENT "Docs")
 install(FILES "doc/world_format.md" DESTINATION "${DOCDIR}" COMPONENT "Docs")
+
+# Ship the engine and bundled-component licensing information with the client.
+install(FILES
+	"COPYING.LESSER"
+	"LICENSE.txt"
+	"${CMAKE_CURRENT_SOURCE_DIR}/../../THIRD_PARTY_NOTICES.md"
+	DESTINATION "${DOCDIR}" COMPONENT "Docs")
+install(FILES "irr/LICENSE" DESTINATION "${DOCDIR}/third-party/irr" COMPONENT "Docs")
+install(FILES "lib/lstrpack/LICENSE.txt" DESTINATION "${DOCDIR}/third-party/lstrpack" COMPONENT "Docs")
+install(FILES "lib/lua/COPYRIGHT" DESTINATION "${DOCDIR}/third-party/lua" COMPONENT "Docs")
 install(FILES "minetest.conf.example" DESTINATION "${EXAMPLE_CONF_DIR}")
 
 if(UNIX AND NOT APPLE)

@@ -1,28 +1,24 @@
 # البناء والاختبار والتحقق
 
-> **الحالة الحالية — 2026-12-30:** الإصدار المستقر v1.0.0 منشور. اجتاز Run #129 بناء Windows وLinux واختباراتهما وتغليفهما: Arabic layout 18/18 وFileSys 16/16 على النظامين. نجح نشر الإصدار عبر Run `52784367511`. تفاصيل الأصول والبصمات وحدود الاختبار في [RELEASE_READINESS.md](RELEASE_READINESS.md). التفاصيل التاريخية الأقدم أدناه محفوظة كسجل وليست بوابات مفتوحة للإصدار المنشور.
+## الإصدار المنشور والحالة الحالية
 
-## سير العمل الحالي
+الإصدار المستقر Mineclonia Arabic v1.0.0 منشور. كشف تدقيق الحزم أن عميل Windows وLinux احتفظ بتراخيص الخطوط لكنه لم يضمّن إشعار Luanti الرئيسي وملف LGPL وبعض إشعارات الاعتماديات الموزعة. يجري إصلاح ذلك في تصحيح v1.0.1؛ لا يُعد التصحيح جاهزاً حتى تجتاز المنصتان فحوص جمع الإشعارات داخل الحزمة.
 
-يتكون `.github/workflows/build-luanti-arabic-engine.yml` من:
-- `workflow-sanity` و`catalog-validation`.
-- `linux`: بناء x64 على Ubuntu مع CMake/Ninja وvcpkg.
-- `windows`: بناء x64 باستخدام Visual Studio 2022 وMSVC.
-- `translation-package`: استخراج نصوص Mineclonia، وتحويل PO إلى TR، والتحقق من التغطية وملفات الحزمة.
-- `release`: يعمل عند push إلى `main` فقط بعد نجاح Linux وWindows وحزمة الترجمة؛ يبدأ بـcheckout للمستودع، ثم ينزل الأصول ويتحقق منها وينشر Release واحداً مع SHA-256.
+## متطلبات حزمة العميل
 
-حزم v1.0.0 الحالية Windows x64 وLinux x64. لا يدّعي هذا الدليل دعم Android في الإصدار المنشور.
+بعد cmake --install، يجمع tools/package_vcpkg_licenses.py إشعارات كل منفذ مثبت في build/vcpkg_installed/<triplet>/share، ويحفظها في:
 
-## Workflow
+    doc/third-party/vcpkg/<port>/copyright
 
-يتكون .github/workflows/build-luanti-arabic-engine.yml من وظائف التحقق والبناء والتوزيع:
-- workflow-sanity وcatalog-validation.
-- linux: x64-linux وNinja وvcpkg static.
-- windows: x64-windows وVisual Studio 17 2022 وMSVC.
-- translation-package: استخراج Mineclonia runtime، تحويل PO إلى TR، والتحقق من الحزمة.
-- release: ينشر Windows وLinux وحزمة الترجمة في GitHub Release مستقر على main بعد نجاح الوظائف السابقة.
+ويولّد MANIFEST.json يتضمن SHA-256 للملفات المجمّعة. يجب أن تظل هذه الملفات في حزمة التوزيع مع:
+- doc/COPYING.LESSER وdoc/LICENSE.txt.
+- doc/THIRD_PARTY_NOTICES.md.
+- doc/third-party/irr/LICENSE.
+- doc/third-party/lstrpack/LICENSE.txt.
+- doc/third-party/lua/COPYRIGHT.
+- تراخيص الخطوط الموجودة في fonts/.
 
-يحافظ Workflow على cancel-in-progress=true. لا تدفع commit جديداً أثناء تشغيل CI. يجب أن تبقى actions/cache/restore@v4 وactions/cache/save@v4 في كل منصة مع vcpkg baseline المثبت.
+يعمل جامع الإشعارات بوضع --fail-on-missing ويشترط إشعارات libraqm وHarfBuzz وFriBidi وFreeType. أي منفذ vcpkg مثبت بلا ملف إشعار يجعل التغليف يفشل بدلاً من إصدار حزمة ناقصة.
 
 ## الفحوص السريعة
 
