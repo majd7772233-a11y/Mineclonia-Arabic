@@ -1,0 +1,852 @@
+name: "Build Arabic-capable Luanti client"
+
+"on":
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arabic-engine-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_BASELINE: ddf0518c31a259dcc359fd4c7bcb1ce8a27e9855
+
+jobs:
+  workflow-sanity:
+    name: Verify GitHub Actions job scheduling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Confirm workflow jobs are scheduled
+        run: echo "The Arabic engine workflow reached a runner."
+
+  catalog-validation:
+    name: Validate Arabic engine catalogs and sources
+    needs: workflow-sanity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate built-in Arabic and engine gettext catalogs
+        run: python tools/validate_luanti_arabic.py
+      - name: Validate engine PO formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes gettext
+          msgfmt --check --check-format -o "$RUNNER_TEMP/luanti-ar.mo" luanti/code/po/ar/luanti.po
+      - name: Validate embedded Lua syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir luaparser==4.2.0
+          python tools/validate_lua_syntax.py
+      - name: Validate Arabic C++ test declarations and registrations
+        run: python tools/validate_arabic_test_source.py
+
+  linux:
+    name: Linux x64 build, tests, and install package
+    needs: catalog-validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/.vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-binary-cache
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install vcpkg host tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes build-essential curl git pkg-config zip unzip tar ninja-build python3 autoconf autoconf-archive automake libtool libltdl-dev libgl1-mesa-dev libxext-dev
+      - name: Set up Python for CMake
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pinned CMake wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir cmake==4.4.4
+          cmake --version
+      - name: Bootstrap pinned vcpkg baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          git -C "$VCPKG_ROOT" checkout "$VCPKG_BASELINE"
+          bootstrapped=0
+          for attempt in 1 2 3 4; do
+            echo "vcpkg bootstrap attempt $attempt/4"
+            if "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics; then
+              bootstrapped=1
+              break
+            fi
+            rm -f "$VCPKG_ROOT/vcpkg"
+            if [ "$attempt" -lt 4 ]; then
+              echo "Bootstrap failed; retrying before the next attempt."
+              sleep 20
+            fi
+          done
+          test "$bootstrapped" -eq 1
+          test -x "$VCPKG_ROOT/vcpkg"
+      - name: Restore vcpkg binary package cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.vcpkg-binary-cache
+          key: vcpkg-luanti-linux-x64-${{ hashFiles('luanti/code/vcpkg.json') }}-${{ env.VCPKG_BASELINE }}
+          restore-keys: |
+            vcpkg-luanti-linux-x64-
+      - name: Prepare vcpkg binary cache directory
+        shell: bash
+        run: mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+      - name: Install manifest dependencies
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$VCPKG_ROOT/vcpkg" install --triplet x64-linux
+      - name: Save vcpkg binary package cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.vcpkg-binary-cache
+          key: vcpkg-luanti-linux-x64-${{ hashFiles('luanti/code/vcpkg.json') }}-${{ env.VCPKG_BASELINE }}
+      - name: Configure client and unit tests
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET=x64-linux \
+            -DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_CLIENT=ON \
+            -DBUILD_SERVER=OFF \
+            -DBUILD_UNITTESTS=ON \
+            -DBUILD_DOCUMENTATION=OFF \
+            -DENABLE_SOUND=ON \
+            -DENABLE_POSTGRESQL=OFF \
+            -DENABLE_CURSES=OFF \
+            -DRUN_IN_PLACE=ON
+      - name: Build client
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build --parallel 2
+      - name: Run Arabic text-layout regression module
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/arabic-layout-tests.log"
+          set +e
+          ./bin/luanti --run-unittests --test-module TestArabicTextLayout > "$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          grep -Fq 'Module TestArabicTextLayout passed (0 failures / 18 tests)' "$log"
+      - name: Run filesystem path regression module
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/filesystem-tests.log"
+          set +e
+          ./bin/luanti --run-unittests --test-module TestFileSys > "$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          grep -Fq 'Module TestFileSys passed (0 failures / 16 tests)' "$log"
+      - name: Install and verify portable Linux package
+        working-directory: luanti/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$GITHUB_WORKSPACE/artifacts/linux"
+          mkdir -p "$package"
+          cmake --install build --prefix "$package"
+          test -x "$package/bin/luanti"
+          menu_source="builtin/common/settings/dlg_settings.lua"
+          menu_installed="$package/builtin/common/settings/dlg_settings.lua"
+          test -s "$menu_installed"
+          cmp --silent "$menu_source" "$menu_installed"
+          grep -Eq '^[[:space:]]*ar[[:space:]]*=[[:space:]]*"العربية \[ar\]",[[:space:]]*$' "$menu_installed"
+          test -s "$package/fonts/NotoSansArabic-Regular.ttf"
+          test -s "$package/fonts/NotoSansArabic-OFL.txt"
+          ldd "$package/bin/luanti" | tee "$RUNNER_TEMP/luanti-linux-ldd.txt"
+          if grep -Fq 'not found' "$RUNNER_TEMP/luanti-linux-ldd.txt"; then
+            exit 1
+          fi
+          tar -czf "$GITHUB_WORKSPACE/artifacts/luanti-arabic-linux-x64.tar.gz" -C "$package" .
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v4
+        with:
+          name: luanti-arabic-linux-x64
+          path: artifacts/luanti-arabic-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows x64 MSVC build, tests, and install package
+    needs: catalog-validation
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/.vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-binary-cache
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python for CMake
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pinned CMake wheel
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir cmake==4.4.4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bootstrap pinned vcpkg baseline
+        shell: pwsh
+        run: |
+          git clone --filter=blob:none https://github.com/microsoft/vcpkg.git "$env:VCPKG_ROOT"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C "$env:VCPKG_ROOT" checkout "$env:VCPKG_BASELINE"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bootstrapped = $false
+          for ($attempt = 1; $attempt -le 4; $attempt++) {
+            Write-Host "vcpkg bootstrap attempt $attempt/4"
+            Remove-Item "$env:VCPKG_ROOT/vcpkg.exe" -Force -ErrorAction SilentlyContinue
+            & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+            if ($LASTEXITCODE -eq 0 -and (Test-Path "$env:VCPKG_ROOT/vcpkg.exe")) {
+              $bootstrapped = $true
+              break
+            }
+            if ($attempt -lt 4) {
+              $delay = 20 * $attempt
+              Write-Host "Bootstrap failed; retrying in $delay seconds."
+              Start-Sleep -Seconds $delay
+            }
+          }
+          if (-not $bootstrapped) { throw "Could not bootstrap the pinned vcpkg tool after four attempts." }
+      - name: Restore vcpkg binary package cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.vcpkg-binary-cache
+          key: vcpkg-luanti-windows-x64-${{ hashFiles('luanti/code/vcpkg.json') }}-${{ env.VCPKG_BASELINE }}
+          restore-keys: |
+            vcpkg-luanti-windows-x64-
+      - name: Prepare vcpkg binary cache directory
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+      - name: Install manifest dependencies
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_ROOT/vcpkg.exe" install --triplet x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Save vcpkg binary package cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.vcpkg-binary-cache
+          key: vcpkg-luanti-windows-x64-${{ hashFiles('luanti/code/vcpkg.json') }}-${{ env.VCPKG_BASELINE }}
+      - name: Configure client and unit tests
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          $toolchain = Join-Path $env:VCPKG_ROOT "scripts/buildsystems/vcpkg.cmake"
+          $cmakeArgs = @(
+            "-S", ".", "-B", "build",
+            "-G", "Visual Studio 17 2022", "-A", "x64",
+            "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
+            "-DVCPKG_TARGET_TRIPLET=x64-windows",
+            "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+            "-DBUILD_CLIENT=ON",
+            "-DBUILD_SERVER=OFF",
+            "-DBUILD_UNITTESTS=ON",
+            "-DBUILD_DOCUMENTATION=OFF",
+            "-DENABLE_SOUND=ON",
+            "-DENABLE_POSTGRESQL=OFF",
+            "-DENABLE_CURSES=OFF",
+            "-DRUN_IN_PLACE=ON"
+          )
+          & cmake @cmakeArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build client
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run Arabic text-layout regression module
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath "bin/Release/luanti.exe" -PathType Leaf)) {
+            Get-ChildItem bin -Recurse
+            throw "The Luanti client executable was not produced."
+          }
+          $log = Join-Path $env:RUNNER_TEMP "arabic-layout-tests.log"
+          $testOutput = & "bin/Release/luanti.exe" --run-unittests --test-module TestArabicTextLayout 2>&1
+          $testExitCode = $LASTEXITCODE
+          $testOutput | Tee-Object -FilePath $log
+          if ($testExitCode -ne 0) { exit $testExitCode }
+          $expectedSummary = "Module TestArabicTextLayout passed (0 failures / 18 tests)"
+          if (-not (Select-String -Path $log -SimpleMatch -Pattern $expectedSummary -Quiet)) {
+            Get-Content $log
+            throw "Arabic text-layout tests did not report the expected 17-test zero-failure summary."
+          }
+          Write-Host "Verified Arabic regression result: $expectedSummary"
+      - name: Run filesystem path regression module
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          $fsTestLog = Join-Path $env:RUNNER_TEMP "filesystem-tests.log"
+          $fsTestOutput = & "bin/Release/luanti.exe" --run-unittests --test-module TestFileSys 2>&1
+          $fsTestExitCode = $LASTEXITCODE
+          $fsTestOutput | Tee-Object -FilePath $fsTestLog
+          if ($fsTestExitCode -ne 0) { exit $fsTestExitCode }
+          $fsTestSummary = "Module TestFileSys passed (0 failures / 16 tests)"
+          if (-not (Select-String -Path $fsTestLog -SimpleMatch -Pattern $fsTestSummary -Quiet)) {
+            Get-Content $fsTestLog
+            throw "Filesystem path regression module did not pass its 16 tests."
+          }
+      - name: Install and verify portable Windows package
+        working-directory: luanti/code
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/windows"
+          if (Test-Path -LiteralPath $package) {
+            Remove-Item -LiteralPath $package -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          cmake --install build --config Release --prefix $package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $menuSource = Join-Path $PWD "builtin/common/settings/dlg_settings.lua"
+          $menuInstalled = Join-Path $package "builtin/common/settings/dlg_settings.lua"
+          if (-not (Test-Path -LiteralPath $menuInstalled -PathType Leaf)) {
+            Get-ChildItem $package -Recurse
+            throw "Installed package is missing builtin/common/settings/dlg_settings.lua."
+          }
+          $sourceMenuHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $menuSource).Hash
+          $installedMenuHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $menuInstalled).Hash
+          if ($sourceMenuHash -ne $installedMenuHash) {
+            throw "Packaged dlg_settings.lua differs from the syntax-validated source file."
+          }
+          $menuText = [System.IO.File]::ReadAllText($menuInstalled, [System.Text.Encoding]::UTF8)
+          if ($menuText -notmatch '(?m)^\s*ar\s*=\s*"العربية \[ar\]",\s*\r?\n\s*be\s*=') {
+            throw "Packaged language selector is missing the comma-terminated Arabic option before be."
+          }
+          $executable = Join-Path $package "bin/luanti.exe"
+          if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
+            Get-ChildItem $package -Recurse
+            throw "Installed package is missing bin/luanti.exe."
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $package "fonts/NotoSansArabic-Regular.ttf") -PathType Leaf)) {
+            throw "Installed package is missing Noto Sans Arabic."
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $package "fonts/NotoSansArabic-OFL.txt") -PathType Leaf)) {
+            throw "Installed package is missing the Noto Sans Arabic license."
+          }
+          $bin = Join-Path $package "bin"
+          foreach ($dependency in @("raqm", "harfbuzz", "fribidi")) {
+            $dll = Get-ChildItem -Path $bin -Filter "*$dependency*.dll" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $dll) {
+              Get-ChildItem $package -Recurse
+              throw "Installed package is missing the $dependency runtime DLL."
+            }
+          }
+          foreach ($dependency in @("OpenAL32.dll", "ogg.dll", "vorbis.dll", "vorbisfile.dll")) {
+            $dll = Get-ChildItem -Path $bin -Filter $dependency -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $dll) {
+              Get-ChildItem $package -Recurse
+              throw "Installed package is missing the $dependency audio runtime dependency."
+            }
+          }
+
+          # Exercise first-run migration from a package path containing spaces.
+          # The Windows client is linked with /SUBSYSTEM:WINDOWS, so stdout from
+          # --worldlist is not a reliable assertion surface in this headless job.
+          # Validate the resulting profile on disk instead.
+          $probePackage = Join-Path $env:RUNNER_TEMP "luanti portable migration probe"
+          if (Test-Path -LiteralPath $probePackage) {
+            Remove-Item -LiteralPath $probePackage -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $probePackage | Out-Null
+          Copy-Item -Path (Join-Path $package "*") -Destination $probePackage -Recurse -Force
+
+          # The fresh installation must not carry user data or a partial stage.
+          $packagedProfiles = @(Get-ChildItem -LiteralPath $package -Force -Directory |
+            Where-Object { $_.Name -like "Minetest*" })
+          if ($packagedProfiles.Count -gt 0) {
+            throw "The installed package unexpectedly contains profile/staging directories: $($packagedProfiles.Name -join ', ')"
+          }
+
+          # Simulate a stale staging directory left by an older or interrupted run.
+          # Migration must preserve this folder and use a distinct process-specific sibling.
+          $staleStagingPath = Join-Path $probePackage "Minetest.migration-tmp"
+          New-Item -ItemType Directory -Force -Path $staleStagingPath | Out-Null
+          $staleStagingMarker = Join-Path $staleStagingPath "preserve-stale-staging.marker"
+          [System.IO.File]::WriteAllText($staleStagingMarker, "keep-stale-staging")
+
+          $appDataProbe = Join-Path $env:RUNNER_TEMP "luanti legacy AppData probe"
+          if (Test-Path -LiteralPath $appDataProbe) {
+            Remove-Item -LiteralPath $appDataProbe -Recurse -Force
+          }
+          $legacyProfile = Join-Path $appDataProbe "Minetest"
+          $legacyWorld = Join-Path $legacyProfile "worlds/portable-world-probe"
+          $legacyGame = Join-Path $legacyProfile "games/portable-game-probe"
+          $legacyCache = Join-Path $legacyProfile "cache"
+          New-Item -ItemType Directory -Force -Path $legacyWorld, $legacyGame, $legacyCache | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path $legacyProfile "minetest.conf"), "name = portable-migration-probe" + [Environment]::NewLine)
+          [System.IO.File]::WriteAllText((Join-Path $legacyWorld "world.mt"), "gameid = portable-game-probe`r`nworld_name = Portable World Probe`r`n")
+          [System.IO.File]::WriteAllText((Join-Path $legacyGame "game.conf"), "title = Portable Game Probe" + [Environment]::NewLine)
+          [System.IO.File]::WriteAllText((Join-Path $legacyCache "legacy-cache.marker"), "keep-me")
+          $legacyConfigPath = Join-Path $legacyProfile "minetest.conf"
+          if (-not (Test-Path -LiteralPath $legacyConfigPath -PathType Leaf)) {
+            throw "The synthetic legacy profile was not seeded with minetest.conf."
+          }
+          $legacySeedFiles = @(Get-ChildItem -LiteralPath $legacyProfile -Force -Recurse -File |
+            ForEach-Object { $_.FullName.Substring($legacyProfile.Length) } | Sort-Object)
+          Write-Host "Synthetic AppData profile contains: $($legacySeedFiles -join ', ')"
+          $legacyFilesBefore = @(Get-ChildItem -LiteralPath $legacyProfile -Force -Recurse -File |
+            ForEach-Object { "{0}|{1}" -f $_.FullName.Substring($legacyProfile.Length), (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } | Sort-Object)
+
+          $previousAppData = $env:APPDATA
+          $env:APPDATA = $appDataProbe
+          try {
+            $probeExe = Join-Path $probePackage "bin/luanti.exe"
+            $firstLaunchOutput = & $probeExe --trace --worldlist path 2>&1 | Out-String
+            $firstLaunchExitCode = $LASTEXITCODE
+            Write-Host "First portable startup trace:"
+            Write-Host $firstLaunchOutput
+            if ($firstLaunchExitCode -ne 0) {
+              throw "The first portable profile initialization failed (exit code $firstLaunchExitCode)."
+            }
+
+            $secondLaunchOutput = & $probeExe --trace --worldlist path 2>&1 | Out-String
+            $secondLaunchExitCode = $LASTEXITCODE
+            Write-Host "Second portable startup trace:"
+            Write-Host $secondLaunchOutput
+            if ($secondLaunchExitCode -ne 0) {
+              throw "The second portable profile initialization failed (exit code $secondLaunchExitCode)."
+            }
+          } finally {
+            if ($null -eq $previousAppData) {
+              Remove-Item Env:APPDATA -ErrorAction SilentlyContinue
+            } else {
+              $env:APPDATA = $previousAppData
+            }
+          }
+
+          $portableProfile = Join-Path $probePackage "Minetest"
+          $requiredPortablePaths = @(
+            "minetest.conf",
+            "worlds/portable-world-probe/world.mt",
+            "games/portable-game-probe/game.conf",
+            "cache/legacy-cache.marker",
+            "cache/CACHEDIR.TAG"
+          )
+          $missingPortablePaths = @($requiredPortablePaths | Where-Object {
+            -not (Test-Path -LiteralPath (Join-Path $portableProfile $_) -PathType Leaf)
+          })
+          if ($missingPortablePaths.Count -gt 0) {
+            $legacyEntries = @(Get-ChildItem -LiteralPath $legacyProfile -Force -Recurse -File |
+              ForEach-Object { $_.FullName.Substring($legacyProfile.Length) } | Sort-Object)
+            $portableEntries = @()
+            $portableDirectories = @()
+            $portableDotNetFiles = @()
+            if (Test-Path -LiteralPath $portableProfile -PathType Container) {
+              $portableEntries = @(Get-ChildItem -LiteralPath $portableProfile -Force -Recurse -File |
+                ForEach-Object { $_.FullName.Substring($portableProfile.Length) } | Sort-Object)
+              $portableDirectories = @(Get-ChildItem -LiteralPath $portableProfile -Force -Recurse -Directory |
+                ForEach-Object { $_.FullName.Substring($portableProfile.Length) } | Sort-Object)
+              $portableDotNetFiles = @([System.IO.Directory]::GetFiles($portableProfile, "*", [System.IO.SearchOption]::AllDirectories) |
+                ForEach-Object { $_.Substring($portableProfile.Length) } | Sort-Object)
+            }
+            throw "Portable profile is missing: $($missingPortablePaths -join ', '). Legacy source files: $($legacyEntries -join ', '). Portable files (PowerShell): $($portableEntries -join ', '). Portable directories: $($portableDirectories -join ', '). Portable files (.NET): $($portableDotNetFiles -join ', ')."
+          }
+          if ([System.IO.File]::ReadAllText((Join-Path $portableProfile "minetest.conf")) -notmatch "portable-migration-probe") {
+            throw "The legacy minetest.conf contents were not preserved in the portable profile."
+          }
+          $migratedWorldText = [System.IO.File]::ReadAllText((Join-Path $portableProfile "worlds/portable-world-probe/world.mt"))
+          if ($migratedWorldText -notmatch "gameid = portable-game-probe" -or
+              $migratedWorldText -notmatch "world_name = Portable World Probe") {
+            throw "The migrated world.mt contents were not preserved."
+          }
+          if ([System.IO.File]::ReadAllText((Join-Path $portableProfile "games/portable-game-probe/game.conf")) -notmatch "title = Portable Game Probe") {
+            throw "The downloaded-game metadata was not preserved in the portable profile."
+          }
+          if ([System.IO.File]::ReadAllText((Join-Path $portableProfile "cache/legacy-cache.marker")) -ne "keep-me") {
+            throw "The legacy cache file contents were not preserved in the portable profile."
+          }
+          if ([System.IO.File]::ReadAllText((Join-Path $portableProfile "cache/CACHEDIR.TAG")) -notmatch "Signature: 8a477f597d28d172789f06886806bc55") {
+            throw "The portable cache directory tag is missing its required signature."
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $legacyProfile "worlds/portable-world-probe/world.mt") -PathType Leaf)) {
+            throw "Legacy AppData profile was not retained after copying."
+          }
+          if (Test-Path -LiteralPath (Join-Path $legacyProfile "cache/CACHEDIR.TAG")) {
+            throw "Portable startup unexpectedly wrote the cache tag into AppData."
+          }
+          $legacyFilesAfter = @(Get-ChildItem -LiteralPath $legacyProfile -Force -Recurse -File |
+            ForEach-Object { "{0}|{1}" -f $_.FullName.Substring($legacyProfile.Length), (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } | Sort-Object)
+          if (Compare-Object -ReferenceObject $legacyFilesBefore -DifferenceObject $legacyFilesAfter) {
+            throw "Legacy AppData profile contents changed during the portable startup probe."
+          }
+          if (-not (Test-Path -LiteralPath $staleStagingMarker -PathType Leaf) -or
+              [System.IO.File]::ReadAllText($staleStagingMarker) -ne "keep-stale-staging") {
+            throw "A pre-existing migration staging directory was removed or modified."
+          }
+          $generatedStaging = @(Get-ChildItem -LiteralPath $probePackage -Force -Directory -Filter "Minetest.migration-tmp-*")
+          if ($generatedStaging.Count -gt 0) {
+            throw "A process-specific staging directory was left behind: $($generatedStaging.Name -join ', ')"
+          }
+          Write-Host "Verified migration, second launch, path-with-spaces, stale-staging preservation, and AppData immutability at: $portableProfile"
+
+          $existingProbePackage = Join-Path $env:RUNNER_TEMP "luanti existing profile path with spaces"
+          if (Test-Path -LiteralPath $existingProbePackage) {
+            Remove-Item -LiteralPath $existingProbePackage -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $existingProbePackage | Out-Null
+          Copy-Item -Path (Join-Path $package "*") -Destination $existingProbePackage -Recurse -Force
+          $existingPortableProfile = Join-Path $existingProbePackage "Minetest"
+          New-Item -ItemType Directory -Force -Path $existingPortableProfile | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path $existingPortableProfile "minetest.conf"), "name = existing-portable-profile" + [Environment]::NewLine)
+          [System.IO.File]::WriteAllText((Join-Path $existingPortableProfile "portable-only.marker"), "keep-portable")
+
+          $existingAppDataProbe = Join-Path $env:RUNNER_TEMP "luanti existing legacy AppData probe"
+          if (Test-Path -LiteralPath $existingAppDataProbe) {
+            Remove-Item -LiteralPath $existingAppDataProbe -Recurse -Force
+          }
+          $existingLegacyProfile = Join-Path $existingAppDataProbe "Minetest"
+          New-Item -ItemType Directory -Force -Path $existingLegacyProfile | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path $existingLegacyProfile "minetest.conf"), "name = legacy-appdata-profile" + [Environment]::NewLine)
+          [System.IO.File]::WriteAllText((Join-Path $existingLegacyProfile "legacy-only.marker"), "do-not-merge")
+          $existingLegacyFilesBefore = @(Get-ChildItem -LiteralPath $existingLegacyProfile -Force -Recurse -File |
+            ForEach-Object { "{0}|{1}" -f $_.FullName.Substring($existingLegacyProfile.Length), (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } | Sort-Object)
+
+          $previousAppData = $env:APPDATA
+          $env:APPDATA = $existingAppDataProbe
+          try {
+            $existingProbeExe = Join-Path $existingProbePackage "bin/luanti.exe"
+            $existingLaunchOutput = & $existingProbeExe --trace --worldlist path 2>&1 | Out-String
+            $existingLaunchExitCode = $LASTEXITCODE
+            Write-Host "Existing-profile startup trace:"
+            Write-Host $existingLaunchOutput
+            if ($existingLaunchExitCode -ne 0) {
+              throw "Startup with a pre-existing portable profile failed (exit code $existingLaunchExitCode)."
+            }
+          } finally {
+            if ($null -eq $previousAppData) {
+              Remove-Item Env:APPDATA -ErrorAction SilentlyContinue
+            } else {
+              $env:APPDATA = $previousAppData
+            }
+          }
+
+          if ([System.IO.File]::ReadAllText((Join-Path $existingPortableProfile "minetest.conf")) -notmatch "existing-portable-profile") {
+            throw "Legacy AppData settings overwrote the pre-existing portable configuration."
+          }
+          if ([System.IO.File]::ReadAllText((Join-Path $existingPortableProfile "portable-only.marker")) -ne "keep-portable") {
+            throw "The pre-existing portable profile was changed unexpectedly."
+          }
+          if (Test-Path -LiteralPath (Join-Path $existingPortableProfile "legacy-only.marker")) {
+            throw "Legacy AppData content was silently merged into an existing portable profile."
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $existingPortableProfile "cache/CACHEDIR.TAG") -PathType Leaf)) {
+            throw "The existing portable profile did not receive its cache directory tag."
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $existingLegacyProfile "legacy-only.marker") -PathType Leaf)) {
+            throw "The skipped legacy AppData profile was not retained."
+          }
+          $existingLegacyFilesAfter = @(Get-ChildItem -LiteralPath $existingLegacyProfile -Force -Recurse -File |
+            ForEach-Object { "{0}|{1}" -f $_.FullName.Substring($existingLegacyProfile.Length), (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } | Sort-Object)
+          if (Compare-Object -ReferenceObject $existingLegacyFilesBefore -DifferenceObject $existingLegacyFilesAfter) {
+            throw "The skipped legacy AppData profile changed during startup."
+          }
+          $existingGeneratedStaging = @(Get-ChildItem -LiteralPath $existingProbePackage -Force -Directory -Filter "Minetest.migration-tmp-*")
+          if ($existingGeneratedStaging.Count -gt 0) {
+            throw "The existing-profile startup unexpectedly created a process-specific staging directory."
+          }
+          Write-Host "Verified that an existing portable profile is preserved without merging legacy AppData files."
+          $zip = Join-Path $env:GITHUB_WORKSPACE "artifacts/luanti-arabic-windows-x64.zip"
+          Compress-Archive -Path (Join-Path $package "*") -DestinationPath $zip -Force
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: luanti-arabic-windows-x64
+          path: artifacts/luanti-arabic-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  translation-package:
+    name: Build and validate the Mineclonia Arabic translation overlay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Arabic translation workbench
+        uses: actions/checkout@v4
+        with:
+          path: workbench
+
+      - name: Check out pinned Mineclonia source snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: ZenonSeth/mineclonia-mirror
+          ref: 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da
+          path: source
+
+      - name: Check out pinned Luanti modtools
+        uses: actions/checkout@v4
+        with:
+          repository: luanti-org/modtools
+          ref: bd16ad824ca0a0baedd43c36525e387f7626f6d1
+          path: modtools
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install a Luanti server for computed-string extraction
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes luanti-server
+          SERVER=""
+          for candidate in /usr/games/luantiserver /usr/bin/luantiserver /usr/games/minetestserver /usr/bin/minetestserver; do
+            if [ -x "$candidate" ]; then SERVER="$candidate"; break; fi
+          done
+          if [ -z "$SERVER" ]; then
+            echo "Could not locate luantiserver/minetestserver after installing luanti-server."
+            dpkg -L luanti-server
+            exit 1
+          fi
+          ln -sf "$SERVER" "$RUNNER_TEMP/minetestserver"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/minetestserver" --version
+
+      - name: Install PO parser
+        run: python -m pip install --disable-pip-version-check polib==1.2.0
+
+      - name: Fetch Mineclonia's documented translation tools (fallback only if Codeberg is unavailable)
+        env:
+          LTT_DIR: ${{ runner.temp }}/Luanti_Translation_Tools
+        run: |
+          set -euo pipefail
+          success=0
+          for attempt in 1 2 3; do
+            rm -rf "$LTT_DIR"
+            echo "Cloning Luanti Translation Tools (attempt $attempt/3)..."
+            if git clone --depth 1 https://codeberg.org/Wuzzy/Luanti_Translation_Tools.git "$LTT_DIR"; then
+              success=1
+              break
+            fi
+            sleep $((attempt * 5))
+          done
+
+          if [ "$success" -eq 1 ]; then
+            git -C "$LTT_DIR" fetch --depth 1 origin 62c1334537014821920bed5c7e2a11af44f6bfcd
+            git -C "$LTT_DIR" checkout 62c1334537014821920bed5c7e2a11af44f6bfcd
+            CONVERTER=$(find "$LTT_DIR" -type f -name 'ltt_convert.py' -print -quit)
+            CHECKER=$(find "$LTT_DIR" -type f -name 'ltt_check.py' -print -quit)
+            if [ -z "$CONVERTER" ] || [ -z "$CHECKER" ]; then
+              echo "Luanti Translation Tools checkout is missing ltt_convert.py or ltt_check.py."
+              exit 1
+            fi
+            echo "LTT_COMMIT=$(git -C "$LTT_DIR" rev-parse HEAD)" >> "$GITHUB_ENV"
+            echo "CONVERTER_MODE=official-ltt" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Codeberg unavailable after three attempts; using the repository's explicitly-labelled compatibility fallback."
+            CONVERTER="$GITHUB_WORKSPACE/workbench/tools/ltt_tr_compat.py"
+            CHECKER="$CONVERTER"
+            test -f "$CONVERTER"
+            echo "LTT_COMMIT=not-used-local-fallback" >> "$GITHUB_ENV"
+            echo "CONVERTER_MODE=local-compatibility-fallback-not-official-ltt" >> "$GITHUB_ENV"
+          fi
+
+          echo "LTT_CONVERT=$CONVERTER" >> "$GITHUB_ENV"
+          echo "LTT_CHECK=$CHECKER" >> "$GITHUB_ENV"
+
+      - name: Generate computed Mineclonia translation strings
+        run: |
+          set -euo pipefail
+          chmod +x modtools/mod_translation_updater.py source/tools/generate_translation_strings/generate.sh
+          # Luanti enables a Prometheus HTTP listener by default. Give this
+          # temporary one-shot world a free loopback port to avoid collisions.
+          read -r GAME_PORT PROMETHEUS_PORT < <(python - <<'PY'
+          import socket
+          selected = []
+          for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
+              with socket.socket(socket.AF_INET, kind) as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  selected.append(sock.getsockname()[1])
+          print(*selected)
+          PY
+          )
+          printf '\nport = %s\nbind_address = 127.0.0.1\nprometheus_listener_address = 127.0.0.1:%s\nserver_announce = false\n' "$GAME_PORT" "$PROMETHEUS_PORT" >> source/tools/generate_translation_strings/world.conf
+          echo "Using temporary loopback game UDP port $GAME_PORT and metrics TCP port $PROMETHEUS_PORT."
+          python - <<'PY'
+          from pathlib import Path
+          script = Path("source/tools/generate_translation_strings/generate.sh")
+          content = script.read_text(encoding="utf-8")
+          outdated = '"$1" pot #"${mcladir}/mods"\n"$1" po #-r "${mcladir}/mods"'
+          current = '"$1" -r "${mcladir}/mods"'
+          if outdated not in content:
+              raise SystemExit("Unexpected generate.sh body; refusing to patch unknown upstream script")
+          script.write_text(content.replace(outdated, current), encoding="utf-8")
+          PY
+          (
+            cd source
+            tools/generate_translation_strings/generate.sh "$GITHUB_WORKSPACE/modtools/mod_translation_updater.py"
+          )
+
+      - name: Validate source coverage, convert PO to TR, and create ZIP
+        env:
+          LTT_DIR: ${{ runner.temp }}/Luanti_Translation_Tools
+        run: |
+          set -euo pipefail
+          python workbench/tools/build_tr_package.py \
+            --source-root source \
+            --mtt-convert "$LTT_CONVERT" \
+            --mtt-check "$LTT_CHECK" \
+            --source-commit 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da \
+            --expected-files 163 \
+            --expected-messages 5009 \
+            --target-release "39603 (owner-confirmed manual playtest)" \
+            --luanti-version "Luanti 5.17.0 native Arabic shaping/BiDi build" \
+            --output workbench/dist
+          ZIP_PATH=$(find workbench/dist -maxdepth 1 -name '*.zip' -print -quit)
+          SHA_PATH=$(find workbench/dist -maxdepth 1 -name '*.zip.sha256' -print -quit)
+          test -n "$ZIP_PATH" && test -n "$SHA_PATH"
+          echo "PACKAGE_ZIP=$(realpath "$ZIP_PATH")" >> "$GITHUB_ENV"
+          echo "PACKAGE_SHA=$(realpath "$SHA_PATH")" >> "$GITHUB_ENV"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineclonia-Arabic-TR-install-package
+          path: |
+            ${{ env.PACKAGE_ZIP }}
+            ${{ env.PACKAGE_SHA }}
+          if-no-files-found: error
+          retention-days: 90
+
+
+  release:
+    name: Publish unified Mineclonia Arabic release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      - linux
+      - windows
+      - translation-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Linux native Arabic client
+        uses: actions/download-artifact@v4
+        with:
+          name: luanti-arabic-linux-x64
+          path: release/linux
+      - name: Download Windows native Arabic client
+        uses: actions/download-artifact@v4
+        with:
+          name: luanti-arabic-windows-x64
+          path: release/windows
+      - name: Download Mineclonia Arabic translation overlay
+        uses: actions/download-artifact@v4
+        with:
+          name: Mineclonia-Arabic-TR-install-package
+          path: release/translation
+      - name: Verify release payloads and create checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release/linux/luanti-arabic-linux-x64.tar.gz
+          test -s release/windows/luanti-arabic-windows-x64.zip
+          ZIP=$(find release/translation -maxdepth 1 -type f -name 'Mineclonia-Arabic-TR-*.zip' -print -quit)
+          SHA=$(find release/translation -maxdepth 1 -type f -name 'Mineclonia-Arabic-TR-*.zip.sha256' -print -quit)
+          test -n "$ZIP" && test -s "$ZIP"
+          test -n "$SHA" && test -s "$SHA"
+          cp "$ZIP" release/
+          cp "$SHA" release/
+          (
+            cd release
+            sha256sum luanti-arabic-linux-x64.tar.gz luanti-arabic-windows-x64.zip "$(basename "$ZIP")" > SHA256SUMS.txt
+          )
+          sha256sum release/luanti-arabic-linux-x64.tar.gz > release/luanti-arabic-linux-x64.tar.gz.sha256
+          sha256sum release/luanti-arabic-windows-x64.zip > release/luanti-arabic-windows-x64.zip.sha256
+          echo "Release payload inventory:"
+          find release -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
+      - name: Publish stable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="mineclonia-arabic-native-v1.0.0"
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES" <<'EOF'
+          Mineclonia Arabic — a complete Arabic experience for Mineclonia
+
+          I'm proud to share this release of Mineclonia Arabic: a rebuilt Luanti client with native Arabic text shaping and bidirectional layout, together with the Arabic translation of Mineclonia.
+
+          The project brings the Arabic experience into the engine itself. Raqm, HarfBuzz, FriBidi, and FreeType work together to shape Arabic letters, handle right-to-left text, and support mixed Arabic, English, and digits. The client includes Noto Sans Arabic.
+
+          Downloads:
+          - Windows x64 client: luanti-arabic-windows-x64.zip
+          - Linux x64 client: luanti-arabic-linux-x64.tar.gz
+          - Mineclonia Arabic translation: Mineclonia-Arabic-TR-4ba113d1.zip
+          - SHA-256 checksums: SHA256SUMS.txt and accompanying .sha256 files.
+
+          Mineclonia translation:
+          The translation package includes 162 runtime .ar.tr catalogs and one native PO catalog for plural/context-sensitive messages, covering 163 modules and 5,018 translated entries from the pinned template snapshot 4ba113d1ce7afbc5b480b5b0e41b6c0037c8d8da. I have personally played Mineclonia and reviewed the Arabic translation in-game.
+
+          Build and quality:
+          The release pipeline builds the client on Windows and Linux, runs the Arabic text-layout suite (18/18) and filesystem suite (16/16) on both platforms, validates the translation catalogs, and packages the game translation. SHA-256 checksums are provided for the release assets.
+
+          Installation:
+          1. Download the Luanti client package for your operating system and extract the full archive into a new folder.
+          2. Install Mineclonia in the client.
+          3. Extract the Mineclonia Arabic translation ZIP into the game folder containing game.conf, merging the mods directory.
+          4. Open the rebuilt client, select Arabic under Settings > Language, and launch Mineclonia.
+
+          Thank you for trying Mineclonia Arabic and for helping make Arabic gaming more accessible.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" release/linux/luanti-arabic-linux-x64.tar.gz release/windows/luanti-arabic-windows-x64.zip release/translation/*.zip release/*.sha256 release/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Mineclonia Arabic — Native Luanti Arabic Support v1.0.0" --notes-file "$NOTES"
+          fi

@@ -324,11 +324,11 @@ msgstr "درج تيراكوتا حمراء"
 
 #: mods/ITEMS/mclx_stairs/mclx_stairs_translations_tmp.lua:57
 msgid "White Concrete Slab"
-msgstr "بلاطة خرسانة بيضاء"
+msgstr "بلاطة خرسانية بيضاء"
 
 #: mods/ITEMS/mclx_stairs/mclx_stairs_translations_tmp.lua:58
 msgid "White Concrete Stairs"
-msgstr "درج خرسانة بيضاء"
+msgstr "درج خرساني أبيض"
 
 #: mods/ITEMS/mclx_stairs/mclx_stairs_translations_tmp.lua:59
 msgid "White Terracotta Slab"
@@ -336,7 +336,7 @@ msgstr "بلاطة تيراكوتا بيضاء"
 
 #: mods/ITEMS/mclx_stairs/mclx_stairs_translations_tmp.lua:60
 msgid "White Terracotta Stairs"
-msgstr "درج تيراكوتا بيضاء"
+msgstr "درج تيراكوتا أبيض"
 
 #: mods/ITEMS/mclx_stairs/mclx_stairs_translations_tmp.lua:61
 msgid "Yellow Concrete Slab"

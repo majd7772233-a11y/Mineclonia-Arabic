@@ -68,11 +68,26 @@ if(PRECOMPILE_HEADERS)
 endif()
 
 
+# cURL, FreeType and PNG's vcpkg package configs refer to ZLIB::ZLIB.
+# Create that imported target before loading any of those package configs.
+# The vcpkg static zlib config exports ZLIB::ZLIBSTATIC, but several
+# dependent package configs expect the conventional ZLIB::ZLIB target.
+# Use FindZLIB explicitly; it creates that target from vcpkg's selected files.
+find_package(ZLIB MODULE REQUIRED)
+if(NOT TARGET ZLIB::ZLIB)
+	message(FATAL_ERROR "FindZLIB did not create the required ZLIB::ZLIB target.")
+endif()
+
+
 option(ENABLE_CURL "Enable cURL support" TRUE)
 set(USE_CURL FALSE)
 
 if(ENABLE_CURL)
-	find_package(CURL 7.28.0)
+	# Prefer package configs so static vcpkg builds retain transitive dependencies.
+	find_package(CURL CONFIG QUIET)
+	if(NOT CURL_FOUND)
+		find_package(CURL 7.28.0)
+	endif()
 	if (CURL_FOUND)
 		message(STATUS "cURL support enabled.")
 		set(USE_CURL TRUE)
@@ -114,20 +129,64 @@ option(ENABLE_SOUND "Enable sound" TRUE)
 set(USE_SOUND FALSE)
 
 if(BUILD_CLIENT AND ENABLE_SOUND)
-	# Sound libraries
-	find_package(OpenAL)
-	find_package(Vorbis)
+	# OpenAL Soft's vcpkg config target carries its fmt dependency.
+	set(SOUND_LIBRARIES)
+	find_package(fmt CONFIG QUIET)
+	find_package(OpenAL CONFIG QUIET)
+	if(NOT OpenAL_FOUND AND NOT OPENAL_FOUND AND NOT TARGET OpenAL::OpenAL)
+		find_package(OpenAL)
+	endif()
+	if(OpenAL_FOUND OR TARGET OpenAL::OpenAL)
+		set(OPENAL_FOUND TRUE)
+	endif()
+	# Prefer vcpkg's imported targets so static linking retains the Ogg and
+	# Vorbis dependency graph. The vcpkg config package exports imported targets,
+	# while the legacy Luanti module exposes VORBIS_FOUND and raw library paths.
+	find_package(Vorbis CONFIG QUIET)
+	if(TARGET Vorbis::vorbisfile AND TARGET Vorbis::vorbis AND TARGET Ogg::ogg)
+		set(VORBIS_FOUND TRUE)
+		set(VORBIS_LIBRARIES
+			Vorbis::vorbisfile
+			Vorbis::vorbis
+			Ogg::ogg)
+		message(STATUS "Vorbis found through imported CMake targets.")
+	else()
+		# Explicit MODULE is important: CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON
+		# must not bypass this project's legacy FindVorbis.cmake.
+		find_package(Vorbis MODULE QUIET)
+		if(Vorbis_FOUND)
+			set(VORBIS_FOUND TRUE)
+		endif()
+		# Normalize the legacy module's result and libraries if only the
+		# canonical mixed-case result variable was populated.
+		if(VORBIS_FOUND AND NOT VORBIS_LIBRARIES AND
+				VORBISFILE_LIBRARY AND VORBIS_LIBRARY AND OGG_LIBRARY)
+			set(VORBIS_LIBRARIES
+				${VORBISFILE_LIBRARY}
+				${VORBIS_LIBRARY}
+				${OGG_LIBRARY})
+		endif()
+	endif()
 	if(NOT OPENAL_FOUND)
 		message(STATUS "Sound enabled, but OpenAL not found!")
 		mark_as_advanced(CLEAR OPENAL_LIBRARY OPENAL_INCLUDE_DIR)
 	endif()
-	if(NOT VORBIS_FOUND)
+	if(NOT VORBIS_FOUND OR NOT VORBIS_LIBRARIES)
 		message(STATUS "Sound enabled, but Vorbis libraries not found!")
 		mark_as_advanced(CLEAR OGG_INCLUDE_DIR VORBIS_INCLUDE_DIR OGG_LIBRARY VORBIS_LIBRARY VORBISFILE_LIBRARY)
 	endif()
-	if(OPENAL_FOUND AND VORBIS_FOUND)
+	if(OPENAL_FOUND AND VORBIS_FOUND AND VORBIS_LIBRARIES)
 		set(USE_SOUND TRUE)
-		message(STATUS "Sound enabled.")
+		if(TARGET OpenAL::OpenAL)
+			list(APPEND SOUND_LIBRARIES OpenAL::OpenAL)
+		elseif(OPENAL_LIBRARY)
+			list(APPEND SOUND_LIBRARIES ${OPENAL_LIBRARY})
+		endif()
+		if(TARGET fmt::fmt)
+			list(APPEND SOUND_LIBRARIES fmt::fmt)
+		endif()
+		list(APPEND SOUND_LIBRARIES ${VORBIS_LIBRARIES})
+		message(STATUS "Sound enabled with OpenAL and Vorbis.")
 	else()
 		message(FATAL_ERROR "Sound enabled, but cannot be used.\n"
 			"To continue, either fill in the required paths or disable sound. (-DENABLE_SOUND=0)")
@@ -135,7 +194,81 @@ if(BUILD_CLIENT AND ENABLE_SOUND)
 endif()
 
 if(BUILD_CLIENT)
-	find_package(Freetype REQUIRED)
+	# Use vcpkg's imported target for static transitive Brotli/BZip2 libraries.
+	find_package(Freetype CONFIG QUIET)
+	if(NOT TARGET Freetype::Freetype)
+		find_package(Freetype REQUIRED)
+	endif()
+	if(TARGET Freetype::Freetype)
+		set(FREETYPE_LINK_TARGET Freetype::Freetype)
+	else()
+		set(FREETYPE_LINK_TARGET ${FREETYPE_LIBRARIES})
+	endif()
+	find_package(BZip2 QUIET)
+	find_package(unofficial-brotli CONFIG QUIET)
+	set(RAQM_LINK_TARGET)
+	if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+			VCPKG_INSTALLED_DIR AND VCPKG_TARGET_TRIPLET)
+		# Linux uses vcpkg's static triplet. Resolve Raqm through its own
+		# pkg-config metadata so the archive and its HarfBuzz/FriBidi/FreeType
+		# dependencies come from the same vcpkg installation.
+		set(_raqm_pkgconfig_dir
+			"${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib/pkgconfig")
+		if(EXISTS "${_raqm_pkgconfig_dir}/raqm.pc")
+			find_package(PkgConfig REQUIRED)
+			set(ENV{PKG_CONFIG_PATH}
+				"${_raqm_pkgconfig_dir}:$ENV{PKG_CONFIG_PATH}")
+			# FindPkgConfig does not implement PKG_CONFIG_USE_STATIC_LIBS.
+			# PKG_CONFIG_ARGN is passed to every pkg-config query and therefore
+			# makes the imported target include Requires.private/Libs.private.
+			set(_raqm_saved_pkg_config_argn "${PKG_CONFIG_ARGN}")
+			list(APPEND PKG_CONFIG_ARGN --static)
+			pkg_check_modules(RAQM REQUIRED IMPORTED_TARGET raqm)
+			set(PKG_CONFIG_ARGN "${_raqm_saved_pkg_config_argn}")
+			unset(_raqm_saved_pkg_config_argn)
+
+			get_target_property(_raqm_link_closure PkgConfig::RAQM
+				INTERFACE_LINK_LIBRARIES)
+			string(JOIN " " _raqm_link_closure_text ${_raqm_link_closure})
+			if(NOT _raqm_link_closure_text MATCHES "harfbuzz" OR
+					NOT _raqm_link_closure_text MATCHES "fribidi")
+				message(FATAL_ERROR
+					"vcpkg's static Raqm pkg-config target is missing its "
+					"HarfBuzz/FriBidi link closure: ${_raqm_link_closure_text}")
+			endif()
+
+			set(RAQM_LINK_TARGET PkgConfig::RAQM)
+			set(RAQM_INCLUDE_DIR ${RAQM_INCLUDE_DIRS})
+			message(STATUS
+				"Using vcpkg Raqm ${RAQM_VERSION} from ${_raqm_pkgconfig_dir}.")
+			message(STATUS
+				"Raqm static link closure: ${_raqm_link_closure_text}")
+		endif()
+	endif()
+
+	if(NOT RAQM_LINK_TARGET)
+		find_path(RAQM_INCLUDE_DIR NAMES raqm.h)
+		find_library(RAQM_LIBRARY NAMES raqm)
+		find_library(HARFBUZZ_LIBRARY NAMES harfbuzz)
+		find_library(FRIBIDI_LIBRARY NAMES fribidi)
+		if(RAQM_LIBRARY)
+			set(RAQM_LINK_TARGET ${RAQM_LIBRARY})
+		endif()
+	endif()
+
+	if(NOT RAQM_INCLUDE_DIR OR NOT RAQM_LINK_TARGET)
+		message(FATAL_ERROR
+			"Arabic text layout requires libraqm, HarfBuzz, and FriBidi. "
+			"Install the libraqm package or provide their include/library paths.")
+	endif()
+
+	# For non-pkg-config platforms, keep the explicit shaping-library imports.
+	if(NOT TARGET PkgConfig::RAQM AND
+			(NOT HARFBUZZ_LIBRARY OR NOT FRIBIDI_LIBRARY))
+		message(FATAL_ERROR
+			"Arabic text layout dependencies are incomplete: "
+			"HarfBuzz and FriBidi must be available with libraqm.")
+	endif()
 endif()
 
 option(ENABLE_CURSES "Enable ncurses console" ${BUILD_SERVER})
@@ -264,8 +397,19 @@ if(ENABLE_OPENSSL)
 endif(ENABLE_OPENSSL)
 
 
-find_package(ZLIB REQUIRED)
-find_package(Zstd REQUIRED)
+
+# vcpkg exports an imported target that carries static/shared details.
+# In particular, x64-windows headers use dllimport and require its import library.
+find_package(zstd CONFIG QUIET)
+if(TARGET zstd::libzstd)
+	set(ZSTD_LINK_TARGET zstd::libzstd)
+else()
+	find_package(Zstd MODULE REQUIRED)
+	set(ZSTD_LINK_TARGET ${ZSTD_LIBRARY})
+endif()
+if(NOT ZSTD_LINK_TARGET)
+	message(FATAL_ERROR "Zstandard was found without a usable link target.")
+endif()
 
 
 if(NOT MSVC)
@@ -608,6 +752,7 @@ endif()
 if(BUILD_CLIENT)
 	include_directories(SYSTEM
 		${FREETYPE_INCLUDE_DIRS}
+		${RAQM_INCLUDE_DIR}
 		${SOUND_INCLUDE_DIRS}
 	)
 endif()
@@ -631,15 +776,20 @@ add_library(EngineCommon OBJECT
 	${independent_SRCS}
 )
 add_dependencies(EngineCommon GenerateVersion GenerateBuiltinFilesCpp)
-target_link_libraries(EngineCommon
-	sha256
-)
 if(USE_OPENSSL)
 	target_link_libraries(EngineCommon OpenSSL::Crypto)
+else()
+	target_link_libraries(EngineCommon sha256)
 endif()
 get_target_property(
 	IRRLICHT_INCLUDES IrrlichtMt::IrrlichtMt INTERFACE_INCLUDE_DIRECTORIES)
-target_include_directories(EngineCommon PRIVATE ${IRRLICHT_INCLUDES})
+# srp.cpp keeps using the bundled SHA-compatible context declarations even
+# when OpenSSL supplies the implementation. The header path is independent
+# from linking the fallback sha256 library (which would duplicate symbols).
+target_include_directories(EngineCommon PRIVATE
+	${IRRLICHT_INCLUDES}
+	"${CMAKE_SOURCE_DIR}/lib/sha256"
+)
 if(PRECOMPILE_HEADERS)
 	target_precompile_headers(EngineCommon PRIVATE ${PRECOMPILED_HEADERS_LIST})
 endif()
@@ -711,7 +861,7 @@ if(BUILD_CLIENT)
 		${PROJECT_NAME}
 		${ZLIB_LIBRARIES}
 		IrrlichtMt::IrrlichtMt
-		${ZSTD_LIBRARY}
+		${ZSTD_LINK_TARGET}
 		${SOUND_LIBRARIES}
 		${SQLITE3_LIBRARY}
 		${LUA_LIBRARY}
@@ -719,13 +869,27 @@ if(BUILD_CLIENT)
 		${JSON_LIBRARY}
 		${LUA_BIT_LIBRARY}
 		lstrpack
-		sha256
-		${FREETYPE_LIBRARY}
+		${RAQM_LINK_TARGET}
+		${HARFBUZZ_LIBRARY}
+		${FRIBIDI_LIBRARY}
+		${FREETYPE_LINK_TARGET}
 		${PLATFORM_LIBS}
 		# on Android, Luanti depends on SDL2 directly
 		# on other platforms, only IrrlichtMt depends on SDL2
 		"$<$<PLATFORM_ID:Android>:${SDL2_LIBRARIES}>"
 	)
+	# Complete static vcpkg dependency links when imported targets are available.
+	foreach(_dependency_target IN ITEMS
+			BZip2::BZip2
+			unofficial::brotli::brotlidec
+			unofficial::brotli::brotlicommon)
+		if(TARGET ${_dependency_target})
+			target_link_libraries(${PROJECT_NAME} ${_dependency_target})
+		endif()
+	endforeach()
+	if(TARGET fmt::fmt)
+		target_link_libraries(${PROJECT_NAME} fmt::fmt)
+	endif()
 	target_compile_definitions(${PROJECT_NAME} PRIVATE "MT_BUILDTARGET=1")
 	if(NOT USE_LUAJIT)
 		set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -742,10 +906,11 @@ if(BUILD_CLIENT)
 		)
 	endif()
 	if(USE_CURL)
-		target_link_libraries(
-			${PROJECT_NAME}
-			${CURL_LIBRARY}
-		)
+		if(TARGET CURL::libcurl)
+			target_link_libraries(${PROJECT_NAME} CURL::libcurl)
+		else()
+			target_link_libraries(${PROJECT_NAME} ${CURL_LIBRARY})
+		endif()
 	endif()
 	if(FREETYPE_PKGCONFIG_FOUND)
 		set_target_properties(${PROJECT_NAME}
@@ -773,6 +938,8 @@ if(BUILD_CLIENT)
 	endif()
 	if (USE_OPENSSL)
 		target_link_libraries(${PROJECT_NAME} OpenSSL::Crypto)
+	else()
+		target_link_libraries(${PROJECT_NAME} sha256)
 	endif()
 	if(BUILD_UNITTESTS OR BUILD_BENCHMARKS)
 		target_link_libraries(${PROJECT_NAME} Catch2::Catch2)
@@ -804,13 +971,12 @@ if(BUILD_SERVER)
 	target_link_libraries(
 		${PROJECT_NAME}server
 		${ZLIB_LIBRARIES}
-		${ZSTD_LIBRARY}
+		${ZSTD_LINK_TARGET}
 		${SQLITE3_LIBRARY}
 		${JSON_LIBRARY}
 		${LUA_LIBRARY}
 		${LUA_BIT_LIBRARY}
 		lstrpack
-		sha256
 		${GMP_LIBRARY}
 		${PLATFORM_LIBS}
 	)
@@ -846,6 +1012,8 @@ if(BUILD_SERVER)
 	endif()
 	if (USE_OPENSSL)
 		target_link_libraries(${PROJECT_NAME}server OpenSSL::Crypto)
+	else()
+		target_link_libraries(${PROJECT_NAME}server sha256)
 	endif()
 	if(USE_CURL)
 		target_link_libraries(

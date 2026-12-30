@@ -3,16 +3,23 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "CGUIEditBox.h"
+#include "editbox_text_edit.h"
 
 #include "IGUISkin.h"
 #include "IGUIEnvironment.h"
 #include "IGUIFont.h"
+#include "CGUITTFont.h"
+#include "util/enriched_string.h"
 #include "IGUIScrollBar.h"
 #include "IVideoDriver.h"
 #include "rect.h"
 #include "os.h"
 #include "Keycodes.h"
 #include <cwctype> // std::iswspace, std::iswpunct, std::iswalnum
+#include <cstdlib> // std::abs
+#include <algorithm>
+#include <string_view>
+#include <vector>
 
 /*
 	todo:
@@ -22,6 +29,8 @@
 
 namespace gui
 {
+
+
 
 //! constructor
 CGUIEditBox::CGUIEditBox(const wchar_t *text, bool border,
@@ -316,7 +325,7 @@ bool CGUIEditBox::processKey(const SEvent &event)
 			if (event.KeyInput.Shift) {
 				newMarkBegin = CursorPos;
 				newMarkEnd = Text.size();
-				CursorPos = 0;
+				CursorPos = Text.size();
 			} else {
 				CursorPos = Text.size();
 				newMarkBegin = 0;
@@ -498,11 +507,20 @@ void CGUIEditBox::processKeyLR(const SEvent::SKeyInput &input, s32 &new_mark_beg
 
 	s32 new_pos;
 	if (input.Control) {
-		// Advance to next/previous word
-		new_pos = getCtrlKeyWord(CursorPos, dir);
+		// Move by word in visual order for complex-script fonts. Keep the
+		// legacy logical traversal for bitmap/other font implementations.
+		if (IGUIFont *font = getActiveFont(); font && font->getType() == EGFT_CUSTOM) {
+			auto *ttfont = static_cast<CGUITTFont *>(font);
+			new_pos = ttfont->getVisualWordCursorPosition(Text.c_str(), CursorPos, dir);
+		} else {
+			new_pos = getCtrlKeyWord(CursorPos, dir);
+		}
 	} else {
-		// Advance by +1/-1 character
-		new_pos = CursorPos + dir;
+		// Move by a complete grapheme/ligature cluster in visual direction.
+		if (IGUIFont *font = getActiveFont())
+			new_pos = font->getVisualCursorPosition(Text.c_str(), CursorPos, dir);
+		else
+			new_pos = CursorPos + dir;
 	}
 
 	if (!input.Shift) {
@@ -552,11 +570,24 @@ bool CGUIEditBox::onKeyUpDown(const SEvent::SKeyInput &input, s32 &mark_begin,
 			}
 		}
 
-		s32 offset = new_pos - BrokenTextPositions[lineNo];
-		s32 next_len = (s32)BrokenText[lineNo + dir].size();
-		// Try to go to the same position in the next line, or clamp.
-		new_pos = BrokenTextPositions[lineNo + dir] +
-			std::max<s32>(0, std::min<s32>(offset, next_len));
+		const core::stringw &current_line = BrokenText[lineNo];
+		const core::stringw &target_line = BrokenText[lineNo + dir];
+		const s32 offset = new_pos - BrokenTextPositions[lineNo];
+		const s32 next_len = static_cast<s32>(target_line.size());
+
+		// Preserve the visual horizontal caret position across lines. This is
+		// important for RTL paragraphs and mixed Arabic/Latin text, where a
+		// logical character offset does not represent the same screen position.
+		s32 target_offset = std::max<s32>(0, std::min<s32>(offset, next_len));
+		if (IGUIFont *font = getActiveFont()) {
+			const s32 cursor_x = font->getCursorPosition(current_line.c_str(), offset);
+			const s32 target_width = font->getDimension(target_line.c_str()).Width;
+			const s32 hit_x = std::max<s32>(0, std::min<s32>(cursor_x, target_width));
+			const s32 hit = font->getCharacterFromPos(target_line.c_str(), hit_x);
+			if (hit >= 0)
+				target_offset = std::max<s32>(0, std::min<s32>(hit, next_len));
+		}
+		new_pos = BrokenTextPositions[lineNo + dir] + target_offset;
 	}
 
 	if (!input.Shift) {
@@ -586,8 +617,13 @@ void CGUIEditBox::onKeyControlC(const SEvent &event)
 	if (PasswordBox || !Operator || MarkBegin == MarkEnd)
 		return;
 
-	const s32 realmbgn = MarkBegin < MarkEnd ? MarkBegin : MarkEnd;
-	const s32 realmend = MarkBegin < MarkEnd ? MarkEnd : MarkBegin;
+	const s32 text_length = static_cast<s32>(Text.size());
+	const s32 mark_begin = std::max<s32>(0, std::min<s32>(MarkBegin, text_length));
+	const s32 mark_end = std::max<s32>(0, std::min<s32>(MarkEnd, text_length));
+	const s32 realmbgn = std::min(mark_begin, mark_end);
+	const s32 realmend = std::max(mark_begin, mark_end);
+	if (realmbgn == realmend)
+		return;
 
 	core::stringc s;
 	wStringToUTF8(s, Text.subString(realmbgn, realmend - realmbgn));
@@ -605,8 +641,13 @@ bool CGUIEditBox::onKeyControlX(const SEvent &event, s32 &mark_begin, s32 &mark_
 	if (PasswordBox || !Operator || MarkBegin == MarkEnd)
 		return false;
 
-	const s32 realmbgn = MarkBegin < MarkEnd ? MarkBegin : MarkEnd;
-	const s32 realmend = MarkBegin < MarkEnd ? MarkEnd : MarkBegin;
+	const s32 text_length = static_cast<s32>(Text.size());
+	const s32 clamped_mark_begin = std::max<s32>(0, std::min<s32>(MarkBegin, text_length));
+	const s32 clamped_mark_end = std::max<s32>(0, std::min<s32>(MarkEnd, text_length));
+	const s32 realmbgn = std::min(clamped_mark_begin, clamped_mark_end);
+	const s32 realmend = std::max(clamped_mark_begin, clamped_mark_end);
+	if (realmbgn == realmend)
+		return false;
 
 	// Now remove from box if enabled
 	if (isEnabled()) {
@@ -627,48 +668,31 @@ bool CGUIEditBox::onKeyControlX(const SEvent &event, s32 &mark_begin, s32 &mark_
 
 bool CGUIEditBox::onKeyControlV(const SEvent &event, s32 &mark_begin, s32 &mark_end)
 {
-	if (!isEnabled() || !IsWritable)
+	if (!isEnabled() || !IsWritable || !Operator)
 		return false;
 
-	// paste from the clipboard
-	if (!Operator)
+	const c8 *clipboard_text = Operator->getTextFromClipboard();
+	if (!clipboard_text || !*clipboard_text)
 		return false;
 
-	const s32 realmbgn = MarkBegin < MarkEnd ? MarkBegin : MarkEnd;
-	const s32 realmend = MarkBegin < MarkEnd ? MarkEnd : MarkBegin;
+	core::stringw inserted_text;
+	core::utf8ToWString(inserted_text, clipboard_text);
+	if (inserted_text.empty())
+		return false;
 
-	// add new character
-	if (const c8 *p = Operator->getTextFromClipboard()) {
-		core::stringw inserted_text;
-		core::utf8ToWString(inserted_text, p);
-		if (MarkBegin == MarkEnd) {
-			// insert text
-			core::stringw s = Text.subString(0, CursorPos);
-			s.append(inserted_text);
-			s.append(Text.subString(
-					CursorPos, Text.size() - CursorPos));
+	core::stringw replacement;
+	s32 new_cursor = CursorPos;
+	if (!text_edit::buildEditTextReplacement(Text, CursorPos, MarkBegin, MarkEnd,
+			inserted_text, false, Max, replacement, new_cursor))
+		return false;
 
-			if (!Max || s.size() <= Max) {
-				Text = s;
-				CursorPos += inserted_text.size();
-			}
-		} else {
-			// replace text
-
-			core::stringw s = Text.subString(0, realmbgn);
-			s.append(inserted_text);
-			s.append(Text.subString(realmend, Text.size() - realmend));
-
-			if (!Max || s.size() <= Max) {
-				Text = s;
-				CursorPos = realmbgn + inserted_text.size();
-			}
-		}
-	}
-
+	const bool changed = replacement != Text;
+	if (changed)
+		Text = replacement;
+	CursorPos = new_cursor;
 	mark_begin = 0;
 	mark_end = 0;
-	return true;
+	return changed;
 }
 
 bool CGUIEditBox::onKeyBackDelete(const SEvent::SKeyInput &input)
@@ -676,12 +700,19 @@ bool CGUIEditBox::onKeyBackDelete(const SEvent::SKeyInput &input)
 	if (!isEnabled() || Text.empty() || !IsWritable)
 		return false;
 
+	const s32 text_length = static_cast<s32>(Text.size());
+	CursorPos = std::max<s32>(0, std::min<s32>(CursorPos, text_length));
+
 	core::stringw s;
 
 	if (MarkBegin != MarkEnd) {
 		// delete marked text
-		const s32 realmbgn = MarkBegin < MarkEnd ? MarkBegin : MarkEnd;
-		const s32 realmend = MarkBegin < MarkEnd ? MarkEnd : MarkBegin;
+		const s32 mark_begin = std::max<s32>(0, std::min<s32>(MarkBegin, text_length));
+		const s32 mark_end = std::max<s32>(0, std::min<s32>(MarkEnd, text_length));
+		const s32 realmbgn = std::min(mark_begin, mark_end);
+		const s32 realmend = std::max(mark_begin, mark_end);
+		if (realmbgn == realmend)
+			return false;
 
 		s = Text.subString(0, realmbgn);
 		s.append(Text.subString(realmend, Text.size() - realmend));
@@ -693,12 +724,29 @@ bool CGUIEditBox::onKeyBackDelete(const SEvent::SKeyInput &input)
 		s8 dir = input.Key == KEY_DELETE ? 1 : -1;
 
 		s32 endpos;
-		if (input.Control)
-			endpos = getCtrlKeyWord(CursorPos, dir);
-		else
+		if (input.Control) {
+			// Delete a whole word in visual order for Raqm-backed complex-script
+			// fonts. The returned logical source boundary may be on either side
+			// of CursorPos in mixed-direction text.
+			if (IGUIFont *font = getActiveFont();
+					font && font->getType() == EGFT_CUSTOM) {
+				auto *ttfont = static_cast<CGUITTFont *>(font);
+				endpos = ttfont->getVisualWordCursorPosition(
+						Text.c_str(), CursorPos, dir);
+			} else {
+				endpos = getCtrlKeyWord(CursorPos, dir);
+			}
+		} else if (IGUIFont *font = getActiveFont()) {
+			endpos = font->getNextCursorPosition(Text.c_str(), CursorPos, dir);
+		} else {
 			endpos = CursorPos + dir;
+		}
 
-		endpos = std::max<s32>(0, endpos);
+		endpos = std::min<s32>(static_cast<s32>(Text.size()),
+				std::max<s32>(0, endpos));
+		// A visual word boundary can already be at the requested edge.
+		if (endpos == CursorPos)
+			return false;
 		if (endpos < CursorPos)
 			std::swap(CursorPos, endpos);
 
@@ -821,42 +869,68 @@ void CGUIEditBox::draw()
 				// draw mark and marked text
 				if (focus && MarkBegin != MarkEnd && i >= hlineStart && i < hlineStart + hlineCount) {
 
-					s32 mbegin = 0, mend = 0;
 					s32 lineStartPos = 0, lineEndPos = txtLine->size();
+					s32 start_x = 0;
+					s32 end_x = font->getDimension(txtLine->c_str()).Width;
 
 					if (i == hlineStart) {
-						// highlight start is on this line
-						s = txtLine->subString(0, realmbgn - startPos);
-						mbegin = font->getDimension(s.c_str()).Width;
-
-						// deal with kerning
-						mbegin += font->getKerning(
-								(*txtLine)[realmbgn - startPos],
-								realmbgn - startPos > 0 ? (*txtLine)[realmbgn - startPos - 1] : 0).X;
-
+						// The start of the selection may be visually right of its end in RTL text.
 						lineStartPos = realmbgn - startPos;
+						start_x = font->getCursorPosition(txtLine->c_str(), lineStartPos);
 					}
 					if (i == hlineStart + hlineCount - 1) {
-						// highlight end is on this line
-						s2 = txtLine->subString(0, realmend - startPos);
-						mend = font->getDimension(s2.c_str()).Width;
-						lineEndPos = (s32)s2.size();
-					} else
-						mend = font->getDimension(txtLine->c_str()).Width;
+						lineEndPos = realmend - startPos;
+						end_x = font->getCursorPosition(txtLine->c_str(), lineEndPos);
+					}
 
-					CurrentTextRect.UpperLeftCorner.X += mbegin;
-					CurrentTextRect.LowerRightCorner.X = CurrentTextRect.UpperLeftCorner.X + mend - mbegin;
+					const core::rect<s32> lineRect = CurrentTextRect;
+					if (font->getType() == EGFT_CUSTOM) {
+						auto *ttfont = static_cast<CGUITTFont *>(font);
+						const auto selection = ttfont->getVisualSelectionLayout(
+								txtLine->c_str(), lineStartPos, lineEndPos);
 
-					// draw mark
-					skin->draw2DRectangle(this, skin->getColor(EGDC_HIGH_LIGHT), CurrentTextRect, &localClipRect);
+						// A single logical selection can occupy multiple separated
+						// visual regions when an embedded RTL/LTR run is reordered.
+						for (const auto &interval : selection.intervals) {
+							CurrentTextRect = lineRect;
+							CurrentTextRect.UpperLeftCorner.X += interval.first;
+							CurrentTextRect.LowerRightCorner.X = lineRect.UpperLeftCorner.X + interval.second;
+							skin->draw2DRectangle(
+									this, skin->getColor(EGDC_HIGH_LIGHT), CurrentTextRect, &localClipRect);
+						}
 
-					// draw marked text
-					s = txtLine->subString(lineStartPos, lineEndPos - lineStartPos);
+						// Keep the complete logical line in the shaping context. Expand
+						// the color range to whole glyph clusters if a selection touches
+						// only part of a ligature.
+						const video::SColor normalColor = OverrideColorEnabled
+								? OverrideColor : skin->getColor(EGDC_BUTTON_TEXT);
+						const video::SColor selectedColor = OverrideColorEnabled
+								? OverrideColor : skin->getColor(EGDC_HIGH_LIGHT_TEXT);
+						std::vector<video::SColor> colors(txtLine->size(), normalColor);
+						const s32 colorStart = std::max<s32>(0, selection.source_start);
+						const s32 colorEnd = std::min<s32>(
+								static_cast<s32>(txtLine->size()), selection.source_end);
+						for (s32 p = colorStart; p < colorEnd; ++p)
+							colors[p] = selectedColor;
 
-					if (s.size())
-						font->draw(s.c_str(), CurrentTextRect,
-								OverrideColorEnabled ? OverrideColor : skin->getColor(EGDC_HIGH_LIGHT_TEXT),
-								false, true, &localClipRect);
+						EnrichedString enriched(
+								std::wstring_view(txtLine->c_str(), txtLine->size()), colors);
+						CurrentTextRect = lineRect;
+						ttfont->draw(enriched, CurrentTextRect, false, true, &localClipRect);
+					} else {
+						const s32 left_x = std::min(start_x, end_x);
+						const s32 right_x = std::max(start_x, end_x);
+						CurrentTextRect.UpperLeftCorner.X += left_x;
+						CurrentTextRect.LowerRightCorner.X = CurrentTextRect.UpperLeftCorner.X + (right_x - left_x);
+						skin->draw2DRectangle(
+								this, skin->getColor(EGDC_HIGH_LIGHT), CurrentTextRect, &localClipRect);
+
+						s = txtLine->subString(lineStartPos, lineEndPos - lineStartPos);
+						if (s.size())
+							font->draw(s.c_str(), CurrentTextRect,
+									OverrideColorEnabled ? OverrideColor : skin->getColor(EGDC_HIGH_LIGHT_TEXT),
+									false, true, &localClipRect);
+					}
 				}
 			}
 
@@ -872,18 +946,21 @@ void CGUIEditBox::draw()
 				txtLine = &BrokenText[cursorLine];
 				startPos = BrokenTextPositions[cursorLine];
 			}
-			s = txtLine->subString(0, CursorPos - startPos);
-			charcursorpos = font->getDimension(s.c_str()).Width +
-							font->getKerning(CursorChar[0],
-							CursorPos - startPos > 0 ? (*txtLine)[CursorPos - startPos - 1] : 0).X;
+			charcursorpos = font->getCursorPosition(txtLine->c_str(), CursorPos - startPos);
 
 			if (focus && (CursorBlinkTime == 0 || (os::Timer::getTime() - BlinkStartTime) % (2 * CursorBlinkTime) < CursorBlinkTime)) {
 				setTextRect(cursorLine);
 				CurrentTextRect.UpperLeftCorner.X += charcursorpos;
 
 				if (OverwriteMode) {
-					core::stringw character = Text.subString(CursorPos, 1);
-					s32 mend = font->getDimension(character.c_str()).Width;
+					const s32 local_cursor = CursorPos - startPos;
+					const s32 next_local_cursor = font->getNextCursorPosition(
+							txtLine->c_str(), local_cursor, 1);
+					const s32 next_cursor = startPos + next_local_cursor;
+					core::stringw character = Text.subString(
+							CursorPos, std::max<s32>(0, next_cursor - CursorPos));
+					s32 mend = std::abs(font->getCursorPosition(
+							txtLine->c_str(), next_local_cursor) - charcursorpos);
 					// Make sure the cursor box has at least some width to it
 					if (mend <= 0)
 						mend = font->getDimension(CursorChar.c_str()).Width;
@@ -909,10 +986,11 @@ void CGUIEditBox::draw()
 void CGUIEditBox::setText(const wchar_t *text)
 {
 	Text = text;
-	if (u32(CursorPos) > Text.size())
-		CursorPos = Text.size();
+	const s32 text_length = static_cast<s32>(Text.size());
+	CursorPos = std::max<s32>(0, std::min<s32>(CursorPos, text_length));
 	HScrollPos = 0;
 	breakText();
+	calculateScrollPos();
 }
 
 //! Enables or disables automatic scrolling with cursor position
@@ -954,8 +1032,18 @@ void CGUIEditBox::setMax(u32 max)
 {
 	Max = max;
 
-	if (Text.size() > Max && Max != 0)
+	const bool truncated = Max != 0 && Text.size() > Max;
+	if (truncated)
 		Text = Text.subString(0, Max);
+
+	const s32 text_length = static_cast<s32>(Text.size());
+	CursorPos = std::max<s32>(0, std::min<s32>(CursorPos, text_length));
+	if (truncated) {
+		breakText();
+		calculateScrollPos();
+	} else {
+		setTextMarkers(MarkBegin, MarkEnd);
+	}
 }
 
 //! Returns maximum amount of characters, previously set by setMax();
@@ -1015,16 +1103,27 @@ bool CGUIEditBox::processMouse(const SEvent &event)
 			s32 newMarkBegin = CursorPos,
 				newMarkEnd = CursorPos;
 
-			const bool is_alnum = std::iswalnum(
-				Text[std::min<s32>(CursorPos, (s32)Text.size() - 1)]
-			);
-			for (; newMarkEnd < (s32)Text.size(); ++newMarkEnd) {
-				if (!!std::iswalnum(Text[newMarkEnd]) != is_alnum)
-					break;
-			}
-			for (; newMarkBegin > 0; --newMarkBegin) {
-				if (!!std::iswalnum(Text[newMarkBegin - 1]) != is_alnum)
-					break;
+			if (IGUIFont *font = getActiveFont();
+					font && font->getType() == EGFT_CUSTOM) {
+				// Use Unicode word categories and expand to complete grapheme/
+				// shaping clusters. iswalnum depends on the process locale and
+				// commonly fails to classify Arabic letters in the C locale.
+				auto *ttfont = static_cast<CGUITTFont *>(font);
+				const auto range = ttfont->getWordSelectionRange(
+						Text.c_str(), CursorPos);
+				newMarkBegin = range.first;
+				newMarkEnd = range.second;
+			} else {
+				const bool is_alnum = std::iswalnum(
+						Text[std::min<s32>(CursorPos, (s32)Text.size() - 1)]);
+				for (; newMarkEnd < (s32)Text.size(); ++newMarkEnd) {
+					if (!!std::iswalnum(Text[newMarkEnd]) != is_alnum)
+						break;
+				}
+				for (; newMarkBegin > 0; --newMarkBegin) {
+					if (!!std::iswalnum(Text[newMarkBegin - 1]) != is_alnum)
+						break;
+				}
 			}
 
 			setTextMarkers(newMarkBegin, newMarkEnd);
@@ -1143,8 +1242,12 @@ bool CGUIEditBox::processMouse(const SEvent &event)
 s32 CGUIEditBox::getCursorPos(s32 x, s32 y)
 {
 	IGUIFont *font = getActiveFont();
+	if (!font)
+		return 0;
 
 	const u32 lineCount = (WordWrap || MultiLine) ? BrokenText.size() : 1;
+	if (lineCount == 0)
+		return 0;
 
 	core::stringw *txtLine = 0;
 	s32 startPos = 0;
@@ -1185,15 +1288,27 @@ s32 CGUIEditBox::getCursorPos(s32 x, s32 y)
 //! Breaks the single text line.
 void CGUIEditBox::breakText()
 {
-	if ((!WordWrap && !MultiLine))
-		return;
-
-	BrokenText.clear(); // need to reallocate :/
+	BrokenText.clear();
 	BrokenTextPositions.set_used(0);
 
-	IGUIFont *font = getActiveFont();
-	if (!font)
+	s32 normalized_mark_begin = MarkBegin;
+	s32 normalized_mark_end = MarkEnd;
+	const auto clamp_edit_state = [&]() {
+		const s32 text_length = static_cast<s32>(Text.size());
+		CursorPos = std::max<s32>(0, std::min<s32>(CursorPos, text_length));
+		setTextMarkers(normalized_mark_begin, normalized_mark_end);
+	};
+
+	if (!WordWrap && !MultiLine) {
+		clamp_edit_state();
 		return;
+	}
+
+	IGUIFont *font = getActiveFont();
+	if (!font) {
+		clamp_edit_state();
+		return;
+	}
 
 	LastBreakFont = font;
 
@@ -1215,11 +1330,15 @@ void CGUIEditBox::breakText()
 		if (c == L'\r') { // Mac or Windows breaks
 			lineBreak = true;
 			c = 0;
-			if (Text[i + 1] == L'\n') { // Windows breaks
+			if (i + 1 < size && Text[i + 1] == L'\n') { // Windows CRLF
 				Text.erase(i);
 				--size;
 				if (CursorPos > i)
 					--CursorPos;
+				if (normalized_mark_begin > i)
+					--normalized_mark_begin;
+				if (normalized_mark_end > i)
+					--normalized_mark_end;
 			}
 		} else if (c == L'\n') { // Unix breaks
 			lineBreak = true;
@@ -1279,6 +1398,7 @@ void CGUIEditBox::breakText()
 	line += word;
 	BrokenText.push_back(line);
 	BrokenTextPositions.push_back(lastLineStart);
+	clamp_edit_state();
 }
 
 // TODO: that function does interpret VAlign according to line-index (indexed line is placed on top-center-bottom)
@@ -1373,67 +1493,26 @@ void CGUIEditBox::inputChar(wchar_t c)
 
 void CGUIEditBox::inputString(const core::stringw &str)
 {
-	if (!isEnabled() || !IsWritable)
+	if (!isEnabled() || !IsWritable || str.empty())
 		return;
 
-	core::stringw s;
-	u32 len = str.size();
+	core::stringw replacement;
+	s32 new_cursor = CursorPos;
+	if (!text_edit::buildEditTextReplacement(Text, CursorPos, MarkBegin, MarkEnd,
+			str, OverwriteMode, Max, replacement, new_cursor))
+		return;
 
-	if (MarkBegin != MarkEnd) {
-		// replace marked text
-		const s32 realmbgn = MarkBegin < MarkEnd ? MarkBegin : MarkEnd;
-		const s32 realmend = MarkBegin < MarkEnd ? MarkEnd : MarkBegin;
-
-		s = Text.subString(0, realmbgn);
-		s.append(str);
-		s.append(Text.subString(realmend, Text.size() - realmend));
-		Text = s;
-		CursorPos = realmbgn + len;
-	} else if (OverwriteMode) {
-		// check to see if we are at the end of the text
-		if ((u32)CursorPos + len < Text.size()) {
-			bool isEOL = false;
-			s32 EOLPos;
-			for (u32 i = CursorPos; i < CursorPos + len && i < Max; i++) {
-				if (Text[i] == L'\n' || Text[i] == L'\r') {
-					isEOL = true;
-					EOLPos = i;
-					break;
-				}
-			}
-			if (!isEOL || Text.size() + len <= Max || Max == 0) {
-				s = Text.subString(0, CursorPos);
-				s.append(str);
-				if (isEOL) {
-					// just keep appending to the current line
-					// This follows the behavior of other gui libraries behaviors
-					s.append(Text.subString(EOLPos, Text.size() - EOLPos));
-				} else {
-					// replace the next character
-					s.append(Text.subString(CursorPos + len, Text.size() - CursorPos - len));
-				}
-				Text = s;
-				CursorPos += len;
-			}
-		} else if (Text.size() + len <= Max || Max == 0) {
-			// add new character because we are at the end of the string
-			s = Text.subString(0, CursorPos);
-			s.append(str);
-			s.append(Text.subString(CursorPos + len, Text.size() - CursorPos - len));
-			Text = s;
-			CursorPos += len;
-		}
-	} else if (Text.size() + len <= Max || Max == 0) {
-		// add new character
-		s = Text.subString(0, CursorPos);
-		s.append(str);
-		s.append(Text.subString(CursorPos, Text.size() - CursorPos));
-		Text = s;
-		CursorPos += len;
-	}
-
+	const bool changed = replacement != Text;
+	if (changed)
+		Text = replacement;
+	CursorPos = new_cursor;
 	BlinkStartTime = os::Timer::getTime();
 	setTextMarkers(0, 0);
+
+	if (!changed) {
+		calculateScrollPos();
+		return;
+	}
 
 	breakText();
 	calculateScrollPos();
@@ -1565,6 +1644,9 @@ void CGUIEditBox::calculateFrameRect()
 //! set text markers
 void CGUIEditBox::setTextMarkers(s32 begin, s32 end)
 {
+	const s32 text_length = static_cast<s32>(Text.size());
+	begin = std::max<s32>(0, std::min<s32>(begin, text_length));
+	end = std::max<s32>(0, std::min<s32>(end, text_length));
 	if (begin != MarkBegin || end != MarkEnd) {
 		MarkBegin = begin;
 		MarkEnd = end;

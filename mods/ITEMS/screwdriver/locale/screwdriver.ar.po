@@ -17,4 +17,4 @@ msgstr ""
 
 #: mods/ITEMS/screwdriver/init.lua:176
 msgid "Screwdriver"
-msgstr "مفك براغي"
+msgstr "مفك البراغي"

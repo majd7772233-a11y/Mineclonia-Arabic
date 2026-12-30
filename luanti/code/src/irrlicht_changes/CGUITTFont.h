@@ -35,11 +35,15 @@
 
 #include <ft2build.h>
 #include <freetype/freetype.h>
+#include <raqm.h>
 
 #include "irr_ptr.h"
 #include "IGUIFont.h"
 #include "irrArray.h"
 #include "path.h"
+
+#include <utility>
+#include <vector>
 
 namespace gui {
 	class IGUIEnvironment;
@@ -177,9 +181,26 @@ namespace gui
 
 			//! Returns the dimension of a text string.
 			virtual core::dimension2du getDimension(const wchar_t* text) const override;
+			core::dimension2du getDimension(const wchar_t *text, raqm_direction_t direction) const;
 
 			//! Calculates the index of the character in the text which is on a specific position.
 			virtual s32 getCharacterFromPos(const wchar_t* text, s32 pixel_x) const override;
+			virtual s32 getCursorPosition(const wchar_t *text, s32 char_index) const override;
+			virtual s32 getNextCursorPosition(const wchar_t *text, s32 char_index, s32 direction) const override;
+			virtual s32 getVisualCursorPosition(const wchar_t *text, s32 char_index, s32 direction) const override;
+			s32 getVisualWordCursorPosition(const wchar_t *text, s32 char_index, s32 direction) const;
+			std::pair<s32, s32> getWordSelectionRange(const wchar_t *text, s32 char_index) const;
+
+			//! Visual pixel intervals and expanded logical range for a selection.
+			//! Multiple intervals are returned when BiDi reordering separates
+			//! the selected logical range into disjoint visual runs.
+			struct SVisualSelectionLayout {
+				std::vector<std::pair<s32, s32>> intervals;
+				s32 source_start = 0;
+				s32 source_end = 0;
+			};
+			SVisualSelectionLayout getVisualSelectionLayout(
+					const wchar_t *text, s32 start, s32 end) const;
 
 			//! Sets global kerning width for the font.
 			virtual void setKerningWidth(s32 kerning) override;
@@ -207,6 +228,13 @@ namespace gui
 
 			//! Set font that should be used for glyphs not present in ours
 			void setFallback(gui::IGUIFont *font);
+			//! Draw an enriched string with an explicit paragraph base direction.
+			void draw(const EnrichedString &text, const core::rect<s32> &position,
+					bool hcenter, bool vcenter, const core::rect<s32> *clip,
+					raqm_direction_t direction);
+
+			//! Detect paragraph base direction using the Unicode Bidirectional Algorithm.
+			bool isRightToLeft(const wchar_t *text) const;
 
 			inline s32 getAscender() const { return font_metrics.ascender; }
 
@@ -218,9 +246,17 @@ namespace gui
 			u32 batch_load_size;
 
 		private:
+			raqm_t *createLayout(const std::u32string &text, raqm_direction_t direction = RAQM_DIRECTION_DEFAULT) const;
+			CGUITTFont *getFontForFace(FT_Face face) const;
+			CGUITTFont *getFontForCluster(const std::u32string &text, size_t start, size_t end) const;
+			SGUITTGlyph *getGlyphByIndex(u32 glyph_index) const;
+			void clearRenderQueues() const;
+			void renderQueuedGlyphs(const core::rect<s32> *clip) const;
+
 			// Helper functions for the same-named public member functions above
 			// (Since std::u32string is nicer to work with than wchar_t *)
 			core::dimension2d<u32> getDimension(const std::u32string& text) const;
+			core::dimension2d<u32> getDimension(const std::u32string& text, raqm_direction_t direction) const;
 			s32 getCharacterFromPos(const std::u32string& text, s32 pixel_x) const;
 
 			// Helper function for the above helper functions :P
@@ -246,8 +282,9 @@ namespace gui
 					load_flags |= FT_LOAD_TARGET_NORMAL;
 			}
 
-			/// Gets the overall font height, including a line gap of 1 px
-			inline u32 getLineHeight() const { return font_metrics.height / 64 + 1; }
+			/// Shared baseline and line height for this font and its fallback chain.
+			std::pair<s32, u32> getLineMetrics() const;
+			inline u32 getLineHeight() const { return getLineMetrics().second; }
 			u32 getWidthFromCharacter(char32_t c) const;
 			u32 getHeightFromCharacter(char32_t c) const;
 			/// Returns (index + 1) of `this->Glyphs`

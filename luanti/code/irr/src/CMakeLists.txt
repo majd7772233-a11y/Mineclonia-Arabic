@@ -152,9 +152,24 @@ message(STATUS "OpenGL ES 2: ${ENABLE_GLES2}")
 
 # Required libs
 
-find_package(ZLIB REQUIRED)
+# PNG's vcpkg config refers to ZLIB::ZLIB. This is a sibling CMake
+# directory from src/, so create the imported target in this scope as well.
+find_package(ZLIB MODULE REQUIRED)
+if(NOT TARGET ZLIB::ZLIB)
+	message(FATAL_ERROR "Irrlicht PNG dependencies require the ZLIB::ZLIB target.")
+endif()
 find_package(JPEG REQUIRED)
-find_package(PNG REQUIRED)
+find_package(PNG CONFIG QUIET)
+if(NOT TARGET PNG::PNG)
+	find_package(PNG MODULE REQUIRED)
+endif()
+if(TARGET PNG::PNG)
+	set(PNG_LINK_TARGET PNG::PNG)
+elseif(PNG_LIBRARY)
+	set(PNG_LINK_TARGET ${PNG_LIBRARY})
+else()
+	message(FATAL_ERROR "PNG was found without a usable link target.")
+endif()
 
 if(OPENGL_DIRECT_LINK)
 	find_package(OpenGL REQUIRED)
@@ -445,6 +460,13 @@ add_library(IRRGUIOBJ OBJECT
 	CGUIImageList.cpp
 )
 
+# CGUIEditBox includes the TrueType font interface for Raqm-aware editing.
+# Keep the engine extension headers available to the Irrlicht GUI object target.
+target_include_directories(IRRGUIOBJ PRIVATE
+	"${CMAKE_CURRENT_SOURCE_DIR}/../../src"
+	"${CMAKE_CURRENT_SOURCE_DIR}/../../src/irrlicht_changes"
+)
+
 # Library
 
 file(GLOB_RECURSE IrrlichtMt_PUBLIC_HDRS "${CMAKE_CURRENT_SOURCE_DIR}/../include/*.h")
@@ -506,7 +528,7 @@ target_link_libraries(IrrlichtMt PRIVATE
 	tiniergltf::tiniergltf
 	${ZLIB_LIBRARY}
 	${JPEG_LIBRARY}
-	${PNG_LIBRARY}
+	${PNG_LINK_TARGET}
 	"$<$<BOOL:${USE_SDL2_SHARED}>:SDL2::SDL2>"
 	"$<$<BOOL:${USE_SDL2_STATIC}>:SDL2::SDL2-static>"
 

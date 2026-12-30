@@ -1,0 +1,50 @@
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+/.vscode/
+/.idea/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated CMake and vcpkg output for the Luanti source tree
+/luanti/code/build/
+/luanti/code/build-*/
+/luanti/code/out/
+/luanti/code/CMakeFiles/
+/luanti/code/CMakeCache.txt
+/luanti/code/cmake_install.cmake
+/luanti/code/compile_commands.json
+/luanti/code/Testing/
+/luanti/code/.vcpkg/
+/luanti/code/vcpkg_installed/
+/luanti/code/.vcpkg-binary-cache/
+
+# Local writable data inside the engine build output (not tracked)
+/luanti/code/Minetest/
+/luanti/code/worlds/
+/luanti/code/cache/
+/luanti/code/screenshots/
+/luanti/code/debug.txt
+
+# Generated packages and CI output
+/dist/
+/artifacts/
+/workbench/dist/
+
+# Temporary logs and backup files
+*.tmp
+*.temp
+*.log
+*.bak
+*.backup-*
