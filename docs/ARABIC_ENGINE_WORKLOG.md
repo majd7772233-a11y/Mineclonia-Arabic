@@ -716,3 +716,15 @@ No source, translation catalog, runtime resource, or workflow changed. No new CI
 - The unified workflow has not yet run. Do not declare the stable Release published until the new workflow passes every job on main and confirms the release assets/digests.
 - The owner reported manual in-game translation validation on local Mineclonia release=39603. The pinned source snapshot is still not proven byte-identical to that local tree.
 - No files inside D:\Programs\Luanti Portable Test, Mineclonia profile, or user worlds were edited.
+
+
+## 2026-12-30 — Remove Lua validator dependency on deleted legacy tree
+
+The new PR CI correctly passed PO/gettext validation and the full Mineclonia translation-package build. Its Lua syntax step then failed because tools/validate_lua_syntax.py still required luanti/5.17.0/builtin after the legacy tree had been intentionally deleted. This was a stale path in the validator, not a Lua syntax error.
+
+Correction:
+- Parse only luanti/code/builtin, the sole supported source tree.
+- Retain the Arabic language-entry comma validation in dlg_settings.lua.
+- Update the success message to describe the single-source check.
+
+PR #1 Run #122 / 52698847155: source/catalog checks passed, PO/gettext passed, the translation-package job passed and uploaded its artifact; catalog-validation failed solely at this stale required-directory check. Windows/Linux native builds were correctly skipped because catalog-validation failed. A new PR run is required to validate the correction.

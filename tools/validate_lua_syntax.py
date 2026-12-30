@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse every bundled Luanti builtin Lua script before building the client."""
+"""Parse the modified Luanti source builtin Lua scripts before building the client."""
 
 from __future__ import annotations
 
@@ -11,10 +11,7 @@ from luaparser import ast
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILTIN_ROOTS = (
-    ROOT / "luanti" / "code" / "builtin",
-    ROOT / "luanti" / "5.17.0" / "builtin",
-)
+BUILTIN_ROOT = ROOT / "luanti" / "code" / "builtin"
 
 LANGUAGE_ARABIC_ENTRY = re.compile(
     r'(?m)^\s*ar\s*=\s*"العربية \[ar\]",\s*\r?\n\s*be\s*='
@@ -25,7 +22,7 @@ def main() -> int:
     failures: list[tuple[Path, str]] = []
     total = 0
 
-    for builtin_root in BUILTIN_ROOTS:
+    for builtin_root in (BUILTIN_ROOT,):
         if not builtin_root.is_dir():
             failures.append((builtin_root, "required builtin directory is missing"))
             continue
@@ -60,7 +57,7 @@ def main() -> int:
 
     print(
         f"Lua syntax validation passed: {total} builtin Lua files parsed "
-        "across the source and bundled Luanti trees."
+        "from the modified Luanti source tree."
     )
     return 0
 

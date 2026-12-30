@@ -535,3 +535,10 @@ The engine workflow now builds Windows and Linux, runs Arabic layout 18/18 and F
 The last previously verified client CI is Run #119 / 43428203852: Windows and Linux builds and packages passed, TestArabicTextLayout 18/18, TestFileSys 16/16. This new combined workflow has not yet run; its YAML, PO builder changes, source-tree deletion, Windows/Linux builds, translation archive, and final Release still require a new CI cycle.
 
 The local Windows package D:\Programs\Luanti Portable Test and the user's Mineclonia worlds/profile were inspected but not changed. The local project checkout was on main at a738a6bddbc0a75fc882ef68d3ffb3b00592aa0d and was clean at inspection time. All source updates are being staged in work/arabic-engine-support for a reviewed PR to main.
+
+
+## 2026-12-30 — CI correction: Lua validator now follows the sole engine source
+
+The first unified CI run completed the Mineclonia translation-package job successfully and passed builtin/gettext validation. The Lua syntax step reported one error: the validator still expected luanti/5.17.0/builtin, which had been deleted as requested. It parsed the new source files but failed on the missing legacy path. No Lua syntax defect was reported.
+
+tools/validate_lua_syntax.py is updated to parse only luanti/code/builtin, keeping the Arabic language-entry syntax assertion. Run #122 / 52698847155 did not reach Windows/Linux engine builds because this catalog-validation gate stopped. All build/package/Release claims remain pending the next CI run.

@@ -288,3 +288,10 @@ The translation builder now needs to:
 The combined workflow should build Windows and Linux, require Arabic 18/18 and FileSys 16/16 on both, generate the Mineclonia overlay, and publish one stable GitHub Release from main only. PR CI must pass before merge; the release job will then run on main push. Verify all uploaded assets and SHA-256 files before reporting success.
 
 PO refinements in this batch: White Concrete Stairs -> درج خرساني أبيض; White Terracotta Stairs -> درج تيراكوتا أبيض; White Concrete Slab -> بلاطة خرسانية بيضاء; White Terracotta Slab -> بلاطة تيراكوتا بيضاء; Screwdriver -> مفك البراغي. The local installed catalogs already contained the corresponding keys. The ready-made Luanti package and user's worlds were inspected but left untouched.
+
+
+## CI #122 correction — Lua validator path
+
+Run #122 / 52698847155 passed the translation-package job, built the 163-module/5,018-entry Mineclonia translation ZIP, and passed Luanti builtin/gettext checks. The catalog-validation job failed because tools/validate_lua_syntax.py still listed the deleted luanti/5.17.0/builtin as a required root. No Lua parse error was reported.
+
+The validator is corrected to inspect only luanti/code/builtin. Retain the Arabic language-entry comma assertion. A new PR run must pass catalog-validation before Windows and Linux build jobs can start.
