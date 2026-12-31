@@ -12,7 +12,7 @@ commit المصدر الذي بُني منه الإصدار v1.0.1: `ff9f47b4745
 
 ### إثبات الإصدار الحالي
 
-- [Run #135 — build, test, package and publish](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620)، رقم التشغيل `52935297620`، على رأس `main` الحالي.
+- [Run #135 — build, test, package and publish](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620)، رقم التشغيل `52935297620`، على commit مصدر الإصدار الموضح أعلاه. أضيفت بعده commits توثيقية فقط.
 - الوظائف الست نجحت: جدولة الوظائف، الترجمة، التحقق من مصادر المحرك، بناء Linux، بناء Windows، ونشر Release.
 - `TestArabicTextLayout`: ‏18/18 على Windows وLinux.
 - `TestFileSys`: ‏16/16 على Windows وLinux.
