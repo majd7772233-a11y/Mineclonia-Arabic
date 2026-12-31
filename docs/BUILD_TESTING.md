@@ -270,3 +270,8 @@ Visual acceptance remains pending on the user's Windows installation: recheck sm
 ### الحزم الفارغة في vcpkg
 
 قد تكون بعض منافذ vcpkg فارغة على منصة معينة لأن المكتبة يوفرها النظام المضيف. إذا لم تسجل قائمة ملكية الحزمة إلا ملفات share الوصفية (مثل usage أو CMake wrapper) ولم تسجل أي ملفات payload في include أو lib أو bin أو tools، يضعها الجامع في metadata_only_packages_without_payload ولا يصنفها اعتماداً موزعاً. يظل الفشل صارماً لكل حزمة لها payload فعلي خارج share ولا تحمل إشعاراً قانونياً.
+
+
+### وجهة نسخ إشعارات المنافذ
+
+إذا كانت الإشارة في قائمة vcpkg هي `share/<package>/copyright`، تُحفظ في `doc/third-party/vcpkg/<package>/copyright` دون تكرار اسم الحزمة. أما إذا وضع المنفذ إشعاره في مجلد مساعد مختلف، مثل `share/intl/copyright`، فيظل مسار `intl/copyright` محفوظاً داخل دليل الحزمة. اختبارات الوحدة تغطي كلا النمطين.

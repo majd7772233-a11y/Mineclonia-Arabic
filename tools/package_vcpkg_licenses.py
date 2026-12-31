@@ -132,6 +132,15 @@ def copy_package_notices(
         for relative in notice_paths:
             source_path = installed_dir.joinpath(*relative.parts)
             relative_under_share = PurePosixPath(*relative.parts[1:])
+            # Most ports store notices under share/<port>/copyright.
+            # The package name is already the output directory, so remove
+            # that duplicate component. Preserve helper paths such as
+            # share/intl/copyright for gettext-libintl.
+            if (
+                len(relative_under_share.parts) > 1
+                and relative_under_share.parts[0].casefold() == package_name.casefold()
+            ):
+                relative_under_share = PurePosixPath(*relative_under_share.parts[1:])
             target_path = output_dir / package_name / Path(*relative_under_share.parts)
             target_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source_path, target_path)

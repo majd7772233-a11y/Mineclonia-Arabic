@@ -127,3 +127,10 @@ Artifact IDs من التشغيل نفسه:
 - اجتازت الاختبارات والـcatalog validation، واكتمل بناء Linux واختبارا Arabic text-layout وFileSys. فشلت خطوة التغليف فقط لأن gettext-libintl وlibiconv لا يملكان ملف copyright في قائمة الملفات المثبتة في Linux.
 - مراجعة portfiles المثبتة في baseline توضح أن هذين المنفذين يتحولان إلى VCPKG_POLICY_EMPTY_PACKAGE عندما تكون libintl وiconv متاحتين من النظام المضيف. في هذه الحالة لا يوزع vcpkg كود المكتبة؛ يثبت ملفات usage/wrapper تحت share فقط.
 - سيصنف الجامع هذه الحالات على أنها metadata-only إذا لم تتضمن قوائم ملكية الحزمة أي payload فعلي خارج share وdebug/share. أي حزمة تتضمن ملفات في include/lib/bin/tools وما شابه ستظل مطالبة بإشعار قانوني، ويستمر الفشل عند غيابه.
+
+
+### Run #134 — توحيد وجهة نسخ إشعارات vcpkg داخل الحزمة
+
+- Run #134 على commit `7b8767e53e1776394f1526c93c50e401b2c605be` اجتاز كل البوابات حتى التثبيت، وجمع إشعارات 38/40 حزمة Linux و29/29 حزمة Windows.
+- تبين أن الجامع كان ينشئ مساراً مكرراً مثل `doc/third-party/vcpkg/libraqm/libraqm/copyright`، بينما فحص الحزمة يتوقع `doc/third-party/vcpkg/libraqm/copyright`. هذا سبب فشل المنصتين بعد الجمع الناجح، ولم يصل Linux إلى فحص `ldd`.
+- التصحيح يزيل مجلد اسم المنفذ المكرر عندما يطابق اسم الحزمة، ويحافظ على المجلدات الفرعية عند اختلافها، مثل إشعار `gettext-libintl` الموجود في `share/intl/`.

@@ -94,9 +94,9 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
             )
             self.assertEqual(manifest["installed_package_count"], 3)
             self.assertEqual(manifest["packages_with_notices"], 3)
-            self.assertTrue((output / "libjpeg-turbo" / "libjpeg-turbo" / "copyright").is_file())
+            self.assertTrue((output / "libjpeg-turbo" / "copyright").is_file())
             self.assertTrue((output / "gettext-libintl" / "intl" / "copyright").is_file())
-            self.assertTrue((output / "sqlite3" / "sqlite3" / "copyright").is_file())
+            self.assertTrue((output / "sqlite3" / "copyright").is_file())
 
     def test_accepts_unprefixed_file_manifest_entries(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -114,7 +114,7 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
                 required_ports=("libraqm",), fail_on_missing=True,
             )
             self.assertEqual(manifest["packages_with_notices"], 1)
-            self.assertTrue((output / "libraqm" / "libraqm" / "copyright").is_file())
+            self.assertTrue((output / "libraqm" / "copyright").is_file())
 
     def test_fails_when_an_installed_package_has_no_notice(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -170,7 +170,7 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
                 ["gettext-libintl", "libiconv"],
             )
             self.assertEqual(manifest["packages_missing_notices"], [])
-            self.assertTrue((output / "zlib" / "zlib" / "copyright").is_file())
+            self.assertTrue((output / "zlib" / "copyright").is_file())
 
     def test_fails_when_a_required_arabic_dependency_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

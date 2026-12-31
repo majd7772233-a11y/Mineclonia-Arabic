@@ -850,3 +850,11 @@ Starting main HEAD: 0104af4f2f402ca798e0a3abe22281a49e89cf32.
 - أخفقت خطوة التغليف فقط مع حزمتَي gettext-libintl وlibiconv. مراجعة portfiles المثبتة في baseline أكدت أنهما يصيران empty packages على Linux عندما يوفر النظام libintl/iconv، ولا يحتويان إلا ملفات share metadata/wrappers.
 - يضيف التصحيح الحالي تصنيفاً صريحاً للحزم metadata-only عندما لا تحتوي payload خارج share، ويسجلها في manifest بدلاً من اعتبارها اعتماداً موزعاً. تظل أي حزمة تحمل payload بلا copyright سبباً للفشل.
 - Windows لا يزال قيد البناء وقت كتابة هذا السجل؛ لا يُعد إصدار v1.0.1 جاهزاً حتى ينجح تحقق الحزمتين.
+
+
+## 2026-12-31 — Run #134: إصلاح مسار نسخ إشعارات الحزم داخل الأرشيف
+
+- Run #134 بنى Windows وLinux واجتاز اختبار Arabic text-layout (18/18) واختبار FileSys (16/16) على النظامين.
+- جامع التراخيص نجح في Linux وجمع إشعارات 38 من 40 حزمة (والباقي حزمتان metadata-only)، ونجح على Windows في جمع إشعارات 29 من 29 حزمة.
+- فشل التحقق النهائي على النظامين بسبب تكرار مجلد اسم المنفذ في المسار؛ مثال libraqm صار vcpkg/libraqm/libraqm/copyright بدل vcpkg/libraqm/copyright. لم يصل فحص Linux إلى ldd؛ كان الفشل في التحقق من وجود ملفات الإشعار.
+- التعديل الحالي يطوي مستوى المجلد المتكرر عند مطابقته اسم الحزمة، ويحتفظ بمسارات الملفات التي تقع في مجلد آخر يحدده منفذ vcpkg مثل gettext-libintl/share/intl.
