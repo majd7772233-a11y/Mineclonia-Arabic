@@ -5,7 +5,7 @@
 
 يجمع المشروع بين تطوير المحرك وتعريب محتوى اللعبة ومراجعة تفاصيله أثناء اللعب. أعتز بما وصلت إليه، وبأنني اختبرت Mineclonia بالعربية على النسخة التي أستخدمها.
 
-[العربية](README.md) · [English](README.en.md) · [الإصدار المستقر v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0)
+[العربية](README.md) · [English](README.en.md) · [الإصدار المستقر v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1)
 
 ## ما الذي يميّز المشروع؟
 
@@ -31,39 +31,39 @@
 
 اختبرت الترجمة بنفسي أثناء اللعب، وكانت التجربة العملية جزءاً أساسياً من مراجعة النصوص وتحسينها.
 
-## التنزيل — الإصدار المستقر v1.0.0
+## التنزيل — الإصدار المستقر v1.0.1
 
 الإصدار المستقر متاح الآن. اختر حزمة العميل المناسبة لنظامك، ثم نزّل حزمة ترجمة Mineclonia:
 
 | الملف | التنزيل |
 |---|---|
-| عميل Windows x64 | [luanti-arabic-windows-x64.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-windows-x64.zip) |
-| عميل Linux x64 | [luanti-arabic-linux-x64.tar.gz](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-linux-x64.tar.gz) |
-| ترجمة Mineclonia العربية | [Mineclonia-Arabic-TR-4ba113d1.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) |
-| بصمات التحقق | [SHA256SUMS.txt](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/SHA256SUMS.txt) |
+| عميل Windows x64 | [luanti-arabic-windows-x64.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/luanti-arabic-windows-x64.zip) |
+| عميل Linux x64 | [luanti-arabic-linux-x64.tar.gz](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/luanti-arabic-linux-x64.tar.gz) |
+| ترجمة Mineclonia العربية | [Mineclonia-Arabic-TR-4ba113d1.zip](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/Mineclonia-Arabic-TR-4ba113d1.zip) |
+| بصمات التحقق | [SHA256SUMS.txt](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/SHA256SUMS.txt) |
 
-[عرض صفحة الإصدار وجميع ملفاته](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0)
+[عرض صفحة الإصدار وجميع ملفاته](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1)
 
-**الأنظمة المتاحة في v1.0.0:** Windows x64 وLinux x64. لا تتضمن هذه النسخة حزمة Android.
+**الأنظمة المتاحة في v1.0.1:** Windows x64 وLinux x64. لا تتضمن هذه النسخة حزمة Android. وتتضمن حزمتا العميل الآن إشعارات ترخيص Luanti ومكوناته واعتماديات vcpkg الموزعة، مع manifest لبصمات ملفات الإشعارات.
 
 ## التثبيت على Windows
 
-1. نزّل [حزمة Windows x64](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-windows-x64.zip) وفك ضغطها كاملة في مجلد مستقل.
+1. نزّل [حزمة Windows x64](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/luanti-arabic-windows-x64.zip) وفك ضغطها كاملة في مجلد مستقل.
 2. شغّل `bin\\luanti.exe` من داخل المجلد المستخرج.
 3. افتح Settings ثم Language واختر العربية `[ar]`.
 4. ثبّت Mineclonia من تبويب Content، أو أضف مجلد اللعبة إلى مجلد `games`.
 5. أغلق Luanti بالكامل.
-6. نزّل [حزمة ترجمة Mineclonia](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) واستخرجها داخل مجلد اللعبة الذي يحتوي على `game.conf`.
+6. نزّل [حزمة ترجمة Mineclonia](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/Mineclonia-Arabic-TR-4ba113d1.zip) واستخرجها داخل مجلد اللعبة الذي يحتوي على `game.conf`.
 7. عند طلب دمج مجلد `mods` اختر الدمج، ولا تستبدل مجلد اللعبة كله.
 8. افتح عميل Luanti العربي من جديد وشغّل Mineclonia.
 
 ## التثبيت على Linux
 
-1. نزّل [حزمة Linux x64](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/luanti-arabic-linux-x64.tar.gz) وفك ضغط الأرشيف كاملاً في مجلد مستقل.
+1. نزّل [حزمة Linux x64](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/luanti-arabic-linux-x64.tar.gz) وفك ضغط الأرشيف كاملاً في مجلد مستقل.
 2. شغّل `bin/luanti`.
 3. من Settings ثم Language اختر العربية.
 4. ثبّت Mineclonia من تبويب Content، أو أضف مجلد اللعبة إلى `games`.
-5. أغلق Luanti، واستخرج [حزمة الترجمة](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.0/Mineclonia-Arabic-TR-4ba113d1.zip) داخل مجلد Mineclonia الذي يحتوي على `game.conf` مع دمج `mods`.
+5. أغلق Luanti، واستخرج [حزمة الترجمة](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/download/mineclonia-arabic-native-v1.0.1/Mineclonia-Arabic-TR-4ba113d1.zip) داخل مجلد Mineclonia الذي يحتوي على `game.conf` مع دمج `mods`.
 6. افتح العميل من جديد وابدأ اللعب.
 
 ## التحقق من سلامة التنزيل
@@ -107,4 +107,4 @@ Get-Content ./SHA256SUMS.txt | ForEach-Object {
 
 **Mineclonia Arabic** مشروع أواصل تطويره بعناية حتى تكون تجربة اللعب بالعربية طبيعية وممتعة، من أول قائمة تفتحها إلى أدق تفصيل تراه داخل العالم.
 
-[المستودع على GitHub](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [الإصدار المستقر](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) · [الإبلاغ عن مشكلة](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues) · [سياسة الأمان](SECURITY.md)
+[المستودع على GitHub](https://github.com/majd7772233-a11y/Mineclonia-Arabic) · [الإصدار المستقر](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) · [الإبلاغ عن مشكلة](https://github.com/majd7772233-a11y/Mineclonia-Arabic/issues) · [سياسة الأمان](SECURITY.md)
