@@ -1,6 +1,6 @@
 # رسالة الاستئناف الرسمية — Mineclonia-Arabic
 
-> **الحالة المعتمدة — 2026-12-31:** المرجع الحالي هو `main` عند `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`، والإصدار المستقر المنشور هو [v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1). اجتاز [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) وظائفه الست: التحقق، حزمة الترجمة، بناء واختبار Windows/Linux، ونشر Release. Arabic layout 18/18 وFileSys 16/16 على النظامين. حزم v1.0.1 تشمل إشعارات Luanti والمكونات واعتماديات vcpkg.
+> **الحالة المعتمدة — 2026-12-31:** المرجع الحالي للتطوير هو `main` (اقرأ HEAD مباشرةً قبل أي كتابة)، وقد بُني الإصدار المستقر المنشور [v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1). اجتاز [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) وظائفه الست: التحقق، حزمة الترجمة، بناء واختبار Windows/Linux، ونشر Release. Arabic layout 18/18 وFileSys 16/16 على النظامين. حزم v1.0.1 تشمل إشعارات Luanti والمكونات واعتماديات vcpkg.
 >
 > **حد مهم:** فشل جلب Luanti Translation Tools من Codeberg بسبب HTTP 504، فاستخدم Run #135 محوّل التوافق المحلي `tools/ltt_tr_compat.py` مع `converter_is_official_ltt=false`. المقارنة التفاضلية مع الأداة الرسمية لا تزال مطلوبة. كما لم يوثق بعد قبول GUI والتخزين الفعلي على Windows للحزمة v1.0.1.
 >
