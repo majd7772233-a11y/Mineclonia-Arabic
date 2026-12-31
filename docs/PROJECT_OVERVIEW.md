@@ -8,7 +8,11 @@
 
 ## الإصدار الحالي
 
-الإصدار المستقر [Mineclonia Arabic v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) يجمع عميل Luanti العربي وترجمة Mineclonia. الحزم المنشورة هي Windows x64 وLinux x64، إضافة إلى حزمة الترجمة وبصمات SHA-256. لا توجد حزمة Android في هذا الإصدار.
+الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) يجمع عميل Luanti العربي وترجمة Mineclonia. الحزم المنشورة هي Windows x64 وLinux x64، إضافة إلى حزمة الترجمة وبصمات SHA-256. لا توجد حزمة Android في هذا الإصدار.
+
+## حالة القبول بعد النشر
+
+الإصدار v1.0.1 اجتاز CI ونشر حزمه على Windows وLinux. لا يزال القبول البصري الشامل لحزمة Windows والتخزين والتفاعل اليدوي اختبارات ما بعد النشر، كما أن Run #135 استخدم محوّل TR المحلي بسبب تعذر Codeberg؛ راجع [SOURCE_VERSION.md](../SOURCE_VERSION.md) للتفصيل.
 
 ## الترجمة
 
