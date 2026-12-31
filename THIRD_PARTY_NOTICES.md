@@ -43,20 +43,26 @@ For contributions, state the author, origin, and applicable license or permissio
 The old `luanti/5.17.0/` reference/runtime tree is no longer part of the project. The distributable client is built from `luanti/code/`; its third-party notices, font licenses, and library licenses remain in the source tree and platform packages.
 
 
-## Client-package licensing inventory
+## Client-package licensing inventory — v1.0.1
 
-A post-publication audit of v1.0.0's Windows and Linux archives found that the font notices were present but the package omitted the main Luanti COPYING.LESSER and LICENSE.txt files, as well as the installed vcpkg port copyright notices. This is a packaging omission; it does not alter the source repository's existing license files.
+The post-publication audit found that the v1.0.0 Windows and Linux archives omitted the main Luanti license/attribution files and the installed vcpkg port notices. The v1.0.0 assets remain unchanged; the omission was corrected in the separately published [v1.0.1 release](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1).
 
-The v1.0.1 packaging workflow is being corrected to include:
-- doc/COPYING.LESSER and doc/LICENSE.txt.
-- doc/THIRD_PARTY_NOTICES.md.
-- The bundled Irrlicht, lstrpack, and Lua notices under doc/third-party/.
-- The copyright notice from every installed vcpkg port under doc/third-party/vcpkg/<port>/copyright, plus a SHA-256 manifest.
+Both v1.0.1 client archives now carry:
+- `doc/COPYING.LESSER` and `doc/LICENSE.txt`.
+- `doc/THIRD_PARTY_NOTICES.md`.
+- The bundled Irrlicht, lstrpack, and Lua notices under `doc/third-party/`.
+- vcpkg copyright/license notices under `doc/third-party/vcpkg/<port>/`.
+- `doc/third-party/vcpkg/MANIFEST.json`, recording the source paths, byte sizes, and SHA-256 digest for each copied notice.
+- The existing font-license files under `fonts/`.
 
-The build fails if an installed vcpkg port has no recognizable notice or if an Arabic shaping dependency (Raqm, HarfBuzz, FriBidi, or FreeType) is missing its notice. The font license files continue to ship under fonts/.
+The collector reads vcpkg's installed file manifests rather than guessing package names from generated `share/` directories. It distinguishes packages with redistributable payload from metadata-only records, rejects unsafe paths, and fails packaging if a payload-bearing package lacks a notice or if any required Arabic-shaping dependency notice is absent.
 
-Until v1.0.1 passes both platform packaging gates, do not claim that the v1.0.0 client archives contain the complete licensing inventory. No repository-wide license is created: each upstream file retains its own terms.
+Run #135 ([workflow](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620), source commit `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`) passed the packaging gates on both platforms:
+- Linux x64: notices copied for 38 of 40 installed package records. The remaining records are metadata-only packages without redistributable payload and are recorded separately in the manifest; the strict missing-notice check passed.
+- Windows x64: notices copied for all 29 of 29 installed package records.
+- Both jobs verified the Luanti notice files, bundled component notices, Noto Sans Arabic font/license, and the required Arabic shaping dependencies before uploading their packages.
 
+This closes the known client-archive notice omission for v1.0.1. It does **not** create a repository-wide license or decide a separate license for the authored Arabic PO translation. The repository still combines works with different terms; retain upstream notices and complete a rights review before assigning a blanket license or relicensing derived content.
 
 ## vcpkg package inventory source
 
