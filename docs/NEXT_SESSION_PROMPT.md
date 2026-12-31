@@ -1,6 +1,13 @@
 # رسالة الاستئناف الرسمية — Mineclonia-Arabic
 
-## مرجع GitHub عند آخر تدقيق — 2026-11-12
+> **الحالة المعتمدة — 2026-12-31:** المرجع الحالي هو `main` عند `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`، والإصدار المستقر المنشور هو [v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1). اجتاز [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) وظائفه الست: التحقق، حزمة الترجمة، بناء واختبار Windows/Linux، ونشر Release. Arabic layout 18/18 وFileSys 16/16 على النظامين. حزم v1.0.1 تشمل إشعارات Luanti والمكونات واعتماديات vcpkg.
+>
+> **حد مهم:** فشل جلب Luanti Translation Tools من Codeberg بسبب HTTP 504، فاستخدم Run #135 محوّل التوافق المحلي `tools/ltt_tr_compat.py` مع `converter_is_official_ltt=false`. المقارنة التفاضلية مع الأداة الرسمية لا تزال مطلوبة. كما لم يوثق بعد قبول GUI والتخزين الفعلي على Windows للحزمة v1.0.1.
+>
+> اعتبر كل التعليمات وسجلات الفروع وHEADs الواردة لاحقاً في هذه الصفحة أرشيفاً تاريخياً. لا تتبع تعليمات نوفمبر القديمة التي تطلب العمل على `work/arabic-engine-support` أو تفترض أن `main` لم يُحدّث. المرجع التشغيلي الحالي هو [ARABIC_ENGINE_HANDOFF.md](ARABIC_ENGINE_HANDOFF.md) و[PROJECT_STATE.md](PROJECT_STATE.md).
+
+
+## الأرشيف التاريخي — مرجع GitHub عند تدقيق 2026-11-12 (ليس تعليمات تشغيلية حالية)
 
 - Repository: majd7772233-a11y/Mineclonia-Arabic
 - Branch الوحيد: work/arabic-engine-support
