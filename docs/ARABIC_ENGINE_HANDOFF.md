@@ -10,7 +10,7 @@ commit مصدر الإصدار v1.0.1: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97
 
 الإصدار v1.0.1 منشور كـstable release، وليس draft أو prerelease. يحتوي على عميل Windows x64 وعميل Linux x64 وحزمة ترجمة Mineclonia، إضافةً إلى ملفات SHA-256 و`SHA256SUMS.txt`.
 
-[Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) على HEAD الحالي اكتمل بنتيجة success. الوظائف الست كلها نجحت، بما فيها بناء واختبار وتغليف النظامين ووظيفة نشر الإصدار. اجتاز كل نظام:
+[Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) على commit مصدر الإصدار الموضح أعلاه اكتمل بنتيجة success؛ commits التوثيق الحالية جاءت بعد اكتمال الإصدار. الوظائف الست كلها نجحت، بما فيها بناء واختبار وتغليف النظامين ووظيفة نشر الإصدار. اجتاز كل نظام:
 - `TestArabicTextLayout`: ‏18/18.
 - `TestFileSys`: ‏16/16.
 - بوابات تجميع إشعارات Luanti ومكوناته واعتماديات vcpkg.
