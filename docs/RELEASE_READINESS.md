@@ -3,7 +3,7 @@
 آخر تحديث: 2026-12-31  
 المستودع: [majd7772233-a11y/Mineclonia-Arabic](https://github.com/majd7772233-a11y/Mineclonia-Arabic)  
 الفرع المرجعي: `main`  
-رأس `main` عند الإصدار: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`  
+commit المصدر الذي بُني منه الإصدار v1.0.1: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`  
 الإصدار المستقر الحالي: [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1)  
 تاريخ النشر: 2026-12-31 09:07:35 UTC
 
