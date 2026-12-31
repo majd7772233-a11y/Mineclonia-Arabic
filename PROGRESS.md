@@ -1,19 +1,22 @@
 # تقدم التعريب
 
-## آخر حالة — 2026-12-30 · Mineclonia Arabic v1.0.0 منشور
+## آخر حالة — 2026-12-31 · Mineclonia Arabic v1.0.1 منشور
 
-الإصدار المستقر [Mineclonia Arabic v1.0.0](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.0) متاح الآن. يضم عميل Windows x64 وLinux x64 وحزمة ترجمة Mineclonia، إضافة إلى ملفات SHA-256.
+الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) متاح الآن. HEAD على `main`: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`.
 
-اجتاز Run #129 وظائف التحقق والبناء والاختبارات والتغليف على النظامين:
-- TestArabicTextLayout: 18/18 على Windows وLinux.
-- TestFileSys: 16/16 على Windows وLinux.
-- حزمة الترجمة: 162 TR + 1 PO، و163 وحدة، و5,018 رسالة.
-- تم فحص ZIP الترجمة النهائي، ووجود INSTALL_ARABIC.txt وARABIC_TRANSLATION_MANIFEST.json ومطابقة SHA-256.
-- نشر Release تحقق بنجاح في Run 52784367511.
+نجح [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) كاملاً على Windows وLinux، بما في ذلك الوظائف الست ونشر الإصدار:
+- `TestArabicTextLayout`: ‏18/18 على Windows وLinux.
+- `TestFileSys`: ‏16/16 على Windows وLinux.
+- حزمة الترجمة: 162 TR + ملف PO أصلي واحد، 163 وحدة، و5,018 رسالة.
+- أُضيفت إشعارات Luanti والمكونات واعتماديات vcpkg إلى حزمتَي العميل؛ فحوص التغليف نجحت على النظامين.
+- الأصول السبعة نشرت مع SHA-256. التفاصيل والأحجام في [جاهزية الإصدار](docs/RELEASE_READINESS.md).
 
-بقي قبول واجهة GUI والتخزين على جهاز Windows فعلي، والتفاعل المتقدم للنص المختلط، ومراجعة التراخيص قبل فتح باب مساهمات أوسع. راجع [RELEASE_READINESS.md](docs/RELEASE_READINESS.md) للحالة الكاملة.
+**تنبيه المصدر:** Codeberg أعاد HTTP 504 خلال جلب Luanti Translation Tools في Run #135؛ لذلك استخدم workflow محوّل التوافق المحلي `tools/ltt_tr_compat.py` ودوّن `converter_is_official_ltt=false`. الحزمة نجحت، لكن المقارنة التفاضلية مع الأداة الرسمية لا تزال مطلوبة.
 
-## الأرشيف التاريخي
+المتبقي هو قبول GUI والتخزين على جهاز Windows فعلي على v1.0.1، والتحقق من التفاعل المتقدم، ومقارنة محوّل TR، واستكمال قرار حقوق PO العربية. هذه لا تمنع تنزيل الإصدار المنشور. راجع [RELEASE_READINESS.md](docs/RELEASE_READINESS.md) للحالة الكاملة.
+
+## الأرشيف التاريخي (اللقطات التالية تصف حالة وقت تدوينها، لا الحالة الحالية)
+
 
 > ## نقطة حالة محرك Luanti — 2026-11-13 · Run #118 ناجح؛ قبول Windows الفعلي هو التالي
 >
