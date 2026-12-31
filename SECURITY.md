@@ -2,9 +2,9 @@
 
 ## Supported release
 
-Security reports should identify the affected release, operating system, and whether the issue reproduces with the unmodified v1.0.0 distribution.
+Security reports should identify the affected release, operating system, and whether the issue reproduces with the unmodified v1.0.1 distribution.
 
-The currently published desktop packages are Windows x64 and Linux x64. Android is not a supported release target in v1.0.0.
+The currently published desktop packages are Windows x64 and Linux x64. Android is not a supported release target in v1.0.1.
 
 ## Reporting a vulnerability
 
