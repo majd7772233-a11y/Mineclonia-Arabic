@@ -858,3 +858,35 @@ Starting main HEAD: 0104af4f2f402ca798e0a3abe22281a49e89cf32.
 - جامع التراخيص نجح في Linux وجمع إشعارات 38 من 40 حزمة (والباقي حزمتان metadata-only)، ونجح على Windows في جمع إشعارات 29 من 29 حزمة.
 - فشل التحقق النهائي على النظامين بسبب تكرار مجلد اسم المنفذ في المسار؛ مثال libraqm صار vcpkg/libraqm/libraqm/copyright بدل vcpkg/libraqm/copyright. لم يصل فحص Linux إلى ldd؛ كان الفشل في التحقق من وجود ملفات الإشعار.
 - التعديل الحالي يطوي مستوى المجلد المتكرر عند مطابقته اسم الحزمة، ويحتفظ بمسارات الملفات التي تقع في مجلد آخر يحدده منفذ vcpkg مثل gettext-libintl/share/intl.
+
+
+## 2026-12-31 — Run #135: نشر v1.0.1 وإغلاق تدقيق إشعارات العميل
+
+**Release source commit:** `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`  
+**Workflow run:** [52935297620 — Build Arabic-capable Luanti client](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620)  
+**Stable release:** [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1)
+
+### نتيجة البناء والاختبار والنشر
+
+- اكتمل Run #135 بنتيجة success، ونجحت وظائفه الست: scheduling، translation overlay، engine catalog/source validation، Linux x64، Windows x64، وRelease publishing.
+- اجتاز Windows وLinux configure/build/install/package/upload.
+- `TestArabicTextLayout`: ‏18/18 على كل منصة؛ `TestFileSys`: ‏16/16 على كل منصة.
+- نجحت بوابات ترجمة Mineclonia: 162 ملف TR وملف PO runtime أصلي واحد، 163 وحدة، 5,018 رسالة، وفحص 162 ملف TR دون أخطاء.
+- جمع Linux إشعارات 38/40 سجل vcpkg؛ السجلان المتبقيان metadata-only دون payload قابل للتوزيع وسُجلا في manifest. جمع Windows إشعارات 29/29. اكتملت فحوص ملفات Luanti ومكوناته والخطوط واعتماديات تشكيل العربية.
+- نشر Workflow الإصدار المستقر v1.0.1 بأصوله السبعة وملفات SHA-256. تبقى أصول v1.0.0 الأصلية دون تعديل.
+
+### قيد أداة تحويل TR
+
+حاولت وظيفة الترجمة جلب Luanti Translation Tools من Codeberg ثلاث مرات، لكن الخدمة أعادت HTTP 504. اختار workflow محوّل التوافق المحلي `tools/ltt_tr_compat.py` وسجل `converter_is_official_ltt=false`. فُحصت الحزمة ونجح التحقق منها، لكن لا ندعي تطابق مخرجات المحوّل المحلي مع الأداة الرسمية. يلزم اختبار تفاضلي عند استعادة الوصول إلى Codeberg قبل تغيير مسار التحويل.
+
+### حدود ما بعد الإصدار
+
+- قبول GUI بصري وتشغيل Mineclonia على حزمة Windows v1.0.1 المنشورة على جهاز فعلي لم يُسجل بعد.
+- اختبار clipboard والتحديد والتخزين المحمول الواقعي ما يزال مطلوباً.
+- لم يُحسم ترخيص PO العربية authored contribution، ولا يجوز اختراع ترخيص جذري موحد للمستودع.
+- كانت حماية فرع `main` غير مفعلة عند قراءة GitHub API بتاريخ 2026-12-31.
+- لم تتم مزامنة checkout المحلي خلال هذه الدفعة؛ لا تلمس تثبيت Luanti أو عوالم المستخدم عند استكمال المزامنة.
+
+### التوثيق بعد الإصدار
+
+بعد نشر v1.0.1، جرى تحديث README العربي والإنجليزي، CONTRIBUTING، SECURITY، SOURCE_VERSION، THIRD_PARTY_NOTICES، PROGRESS، PROJECT_STATE، RELEASE_READINESS، ROADMAP، BUILD_TESTING، ARABIC_ENGINE_SUPPORT، ARABIC_ENGINE_HANDOFF، NEXT_SESSION_PROMPT، PROJECT_OVERVIEW، وFILE_MAP وARCHITECTURE. فُصل commit المصدر الذي بني منه الإصدار عن commits توثيق main اللاحقة. كانت هذه commits توثيقية فقط ولم تغيّر C++ أو Lua أو PO أو ملفات الإصدار.
