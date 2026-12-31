@@ -1,8 +1,23 @@
 # البناء والاختبار والتحقق
 
-## الإصدار المنشور والحالة الحالية
+## الإصدار المستقر الحالي — v1.0.1
 
-الإصدار المستقر Mineclonia Arabic v1.0.0 منشور. كشف تدقيق الحزم أن عميل Windows وLinux احتفظ بتراخيص الخطوط لكنه لم يضمّن إشعار Luanti الرئيسي وملف LGPL وبعض إشعارات الاعتماديات الموزعة. يجري إصلاح ذلك في تصحيح v1.0.1؛ لا يُعد التصحيح جاهزاً حتى تجتاز المنصتان فحوص جمع الإشعارات داخل الحزمة.
+[Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) منشور. [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) على commit `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97` اكتمل بنتيجة success، وجميع وظائفه الست نجحت: scheduling، translation overlay، engine catalog/source validation، Linux x64، Windows x64، وRelease publish.
+
+- Windows x64 وLinux x64: configure/build/tests/install-package/upload ناجحة.
+- `TestArabicTextLayout`: ‏18/18 على كل منصة.
+- `TestFileSys`: ‏16/16 على كل منصة.
+- حزمة الترجمة: 162 TR + 1 PO، و163 وحدة، و5,018 رسالة؛ فحص 162 ملف TR انتهى بصفر أخطاء.
+- إشعارات العميل: Linux جمع إشعارات 38/40 سجل vcpkg (السجلان الآخران metadata-only بلا payload قابل للتوزيع)، وWindows جمع 29/29. فحوص الملفات المطلوبة واعتماديات التشكيل نجحت.
+- وظيفة النشر نزّلت Artifacts الناتجة، تحققت من بصمات upload، وأنشأت Release مع سبعة أصول وبصمات SHA-256.
+
+## ملاحظة محوّل الترجمة في Run #135
+
+حاول workflow جلب Luanti Translation Tools من Codeberg ثلاث مرات، لكن الاتصال أعاد HTTP 504. اختار المسار الاحتياطي المحلي `tools/ltt_tr_compat.py` بصورة معلنة وسجل `converter_is_official_ltt=false`. النتيجة اجتازت فحوص PO/TR والتغطية وتم نشر الحزمة، لكن هذه النتيجة لا تعادل إثباتاً بأن الخرج مطابق للأداة الرسمية upstream. يجب تنفيذ مقارنة تفاضلية عندما يصبح Codeberg متاحاً. لا تسجل هذا التشغيل على أنه استخدم Luanti Translation Tools الرسمية.
+
+## حدود الاختبار
+
+اختبارات CI وحزمة Windows المحمولة الآلية ليست بديلاً عن قبول GUI على جهاز فعلي. لم يوثق بعد اختبار واجهة بصرية كامل لحزمة v1.0.1، ولا اختبار clipboard/drag/keyboard selection، ولا قبول التخزين الفعلي على جهاز المالك. اختبار المالك اليدوي للعبة Mineclonia على `release=39603` موثق لكنه ليس اختبار CI.
 
 ## متطلبات حزمة العميل
 
@@ -275,3 +290,13 @@ Visual acceptance remains pending on the user's Windows installation: recheck sm
 ### وجهة نسخ إشعارات المنافذ
 
 إذا كانت الإشارة في قائمة vcpkg هي `share/<package>/copyright`، تُحفظ في `doc/third-party/vcpkg/<package>/copyright` دون تكرار اسم الحزمة. أما إذا وضع المنفذ إشعاره في مجلد مساعد مختلف، مثل `share/intl/copyright`، فيظل مسار `intl/copyright` محفوظاً داخل دليل الحزمة. اختبارات الوحدة تغطي كلا النمطين.
+
+
+## Run #135 — v1.0.1 packaging and release — 2026-12-31
+
+- Run: [52935297620](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620); source commit `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`; completed/success.
+- Jobs: scheduling, translation overlay, engine catalog/source validation, Linux x64, Windows x64, unified release publish — all six succeeded.
+- Arabic layout: 18/18 on both platforms; FileSys: 16/16 on both platforms.
+- Linux vcpkg notices: 38/40 package records with notices; metadata-only records without redistributable payload are tracked separately. Windows: 29/29.
+- The release assets are linked and their hashes recorded in [RELEASE_READINESS.md](RELEASE_READINESS.md).
+- Translation package conversion used the project-local compatibility fallback because Codeberg returned HTTP 504; manifest field `converter_is_official_ltt` is `false`.
