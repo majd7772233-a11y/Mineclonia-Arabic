@@ -55,10 +55,11 @@ luanti/code/
 | `tools/validate_luanti_arabic.py` | فحص builtin وgettext العربيين داخل مصدر المحرك |
 | `tools/validate_lua_syntax.py` | تحليل ملفات Lua المدمجة |
 | `tools/validate_arabic_test_source.py` | التحقق من تسجيل اختبارات C++ |
+| `tools/package_vcpkg_licenses.py` و`tools/test_package_vcpkg_licenses.py` | جمع إشعارات تراخيص vcpkg وفحص حالات المسارات والحزم الفارغة |
 
 ## البناء والإصدار
 
 - `.github/workflows/build-luanti-arabic-engine.yml`: يبني Windows x64 وLinux x64، ويولد حزمة Mineclonia، وينشر Release موحداً على `main` بعد نجاح الوظائف المطلوبة.
 - مصدر المحرك الوحيد هو `luanti/code/`؛ لا توجد شجرة Luanti قديمة ولا سكربت تفعيل لغة منفصل.
 - صفحة Release تحتوي الأصول النهائية للمستخدم؛ Artifacts داخل Actions تستخدم للتدقيق بين مراحل البناء والنشر.
-- `docs/RELEASE_READINESS.md` يسجل دليل v1.0.0 وما تبقى من قبول ما بعد الإطلاق.
+- `docs/RELEASE_READINESS.md` يسجل أدلة الإصدار المستقر v1.0.1، وبصمات الأصول، وحدود القبول بعد النشر.
