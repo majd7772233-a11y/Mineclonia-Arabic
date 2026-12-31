@@ -52,7 +52,17 @@ def read_package_manifests(info_dir: Path, triplet: str) -> dict[str, list[str]]
                 raise RuntimeError(
                     f"unsafe path in vcpkg manifest {manifest_path.name}: {entry}"
                 )
-            package_paths.append(path.as_posix())
+            # vcpkg info/*.list entries are rooted at the installed tree and
+            # commonly include the triplet directory as their first component
+            # (for example: x64-linux/share/harfbuzz/copyright). Also accept
+            # older/unprefixed entries that start directly at share/.
+            parts = path.parts
+            if parts and parts[0].casefold() == triplet.casefold():
+                parts = parts[1:]
+            if not parts:
+                continue
+            normalized = PurePosixPath(*parts)
+            package_paths.append(normalized.as_posix())
 
     return packages
 
@@ -117,7 +127,7 @@ def copy_package_notices(
     manifest: dict[str, object] = {
         "schema_version": 2,
         "triplet": triplet,
-        "source": f"vcpkg_installed/vcpkg/info/*_{triplet}.list + vcpkg_installed/{triplet}/share",
+        "source": f"vcpkg_installed/vcpkg/info/*_{triplet}.list (triplet-prefixed or share-relative paths) + vcpkg_installed/{triplet}/share",
         "installed_package_count": len(packages),
         "packages_with_notices": len(copied_packages),
         "copied_packages": copied_packages,

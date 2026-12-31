@@ -260,3 +260,8 @@ Visual acceptance remains pending on the user's Windows installation: recheck sm
 - Release assets وSHA-256 موثقة في `docs/RELEASE_READINESS.md`.
 
 نجاح build/test/package لا يثبت وحده وجود صفحة Release؛ تحقق من tag وكل الأصول السبعة بعد كل نشر.
+
+
+## صيغة سجلات vcpkg المثبتة
+
+ملفات `vcpkg/info/*_<triplet>.list` قد تسجل المسارات مع بادئة triplet، مثل `x64-linux/share/harfbuzz/copyright`، أو بصيغة تبدأ مباشرةً من `share/`. جامع الإشعارات يزيل بادئة triplet إن وجدت، ثم يتحقق من المسار تحت مجلد التثبيت الخاص بالـtriplet. الاختبارات تغطي الصيغتين.

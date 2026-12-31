@@ -12,13 +12,14 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
     def write_package(
         self, installed: Path, info: Path, triplet: str, package: str,
         files: dict[str, str],
+        prefix_triplet: bool = True,
     ) -> None:
         entries = []
         for relative, content in files.items():
             target = installed / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
-            entries.append(relative)
+            entries.append(f"{triplet}/{relative}" if prefix_triplet else relative)
         info.mkdir(parents=True, exist_ok=True)
         (info / f"{package}_1.0.0_{triplet}.list").write_text(
             "\n".join(entries) + "\n", encoding="utf-8"
@@ -96,6 +97,24 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
             self.assertTrue((output / "libjpeg-turbo" / "libjpeg-turbo" / "copyright").is_file())
             self.assertTrue((output / "gettext-libintl" / "intl" / "copyright").is_file())
             self.assertTrue((output / "sqlite3" / "sqlite3" / "copyright").is_file())
+
+    def test_accepts_unprefixed_file_manifest_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            installed = root / "vcpkg_installed" / "x64-linux"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            self.write_package(
+                installed, info, "x64-linux", "libraqm",
+                {"share/libraqm/copyright": "libraqm license\n"},
+                prefix_triplet=False,
+            )
+            output = root / "output"
+            manifest = copy_package_notices(
+                installed, info, output, "x64-linux",
+                required_ports=("libraqm",), fail_on_missing=True,
+            )
+            self.assertEqual(manifest["packages_with_notices"], 1)
+            self.assertTrue((output / "libraqm" / "libraqm" / "copyright").is_file())
 
     def test_fails_when_an_installed_package_has_no_notice(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

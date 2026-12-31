@@ -61,3 +61,8 @@ Until v1.0.1 passes both platform packaging gates, do not claim that the v1.0.0 
 ## vcpkg package inventory source
 
 The v1.0.1 packaging collector enumerates installed ports from the vcpkg installed file manifests under `vcpkg/info/*_<triplet>.list`. It copies only copyright/license files listed as belonging to each installed package, rather than treating every generated subdirectory under `share/` as a package. This keeps CMake package-config and pkg-config metadata directories out of the licensing inventory while retaining a strict missing-notice check for every installed port.
+
+
+## vcpkg installed-file manifest path handling
+
+vcpkg package file lists may record paths with the triplet as their first component (for example, `x64-linux/share/harfbuzz/copyright`). The packager strips that leading triplet component before resolving the file under the triplet-specific installed directory, and also accepts paths already relative to that directory. It never treats generated CMake/pkg-config folders as package identities.

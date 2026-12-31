@@ -697,42 +697,55 @@ jobs:
       - name: Install PO parser
         run: python -m pip install --disable-pip-version-check polib==1.2.0
 
-      - name: Fetch Mineclonia's documented translation tools (fallback only if Codeberg is unavailable)
+      - name: Try official Luanti Translation Tools checkout
+        id: fetch-ltt
+        continue-on-error: true
         env:
           LTT_DIR: ${{ runner.temp }}/Luanti_Translation_Tools
         run: |
-          set -euo pipefail
+          # Keep errexit disabled for network operations so a Codeberg 5xx response
+          # cannot terminate this step before the compatibility fallback is selected.
+          set -uo pipefail
           success=0
           for attempt in 1 2 3; do
             rm -rf "$LTT_DIR"
             echo "Cloning Luanti Translation Tools (attempt $attempt/3)..."
             if git clone --depth 1 https://codeberg.org/Wuzzy/Luanti_Translation_Tools.git "$LTT_DIR"; then
-              success=1
-              break
+              if git -C "$LTT_DIR" fetch --depth 1 origin 62c1334537014821920bed5c7e2a11af44f6bfcd &&
+                 git -C "$LTT_DIR" checkout 62c1334537014821920bed5c7e2a11af44f6bfcd; then
+                success=1
+                break
+              fi
             fi
             sleep $((attempt * 5))
           done
 
-          if [ "$success" -eq 1 ]; then
-            git -C "$LTT_DIR" fetch --depth 1 origin 62c1334537014821920bed5c7e2a11af44f6bfcd
-            git -C "$LTT_DIR" checkout 62c1334537014821920bed5c7e2a11af44f6bfcd
-            CONVERTER=$(find "$LTT_DIR" -type f -name 'ltt_convert.py' -print -quit)
-            CHECKER=$(find "$LTT_DIR" -type f -name 'ltt_check.py' -print -quit)
-            if [ -z "$CONVERTER" ] || [ -z "$CHECKER" ]; then
-              echo "Luanti Translation Tools checkout is missing ltt_convert.py or ltt_check.py."
-              exit 1
-            fi
-            echo "LTT_COMMIT=$(git -C "$LTT_DIR" rev-parse HEAD)" >> "$GITHUB_ENV"
-            echo "CONVERTER_MODE=official-ltt" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Codeberg unavailable after three attempts; using the repository's explicitly-labelled compatibility fallback."
-            CONVERTER="$GITHUB_WORKSPACE/workbench/tools/ltt_tr_compat.py"
-            CHECKER="$CONVERTER"
-            test -f "$CONVERTER"
-            echo "LTT_COMMIT=not-used-local-fallback" >> "$GITHUB_ENV"
-            echo "CONVERTER_MODE=local-compatibility-fallback-not-official-ltt" >> "$GITHUB_ENV"
+          if [ "$success" -ne 1 ]; then
+            echo "::error::Unable to obtain the pinned official Luanti Translation Tools revision from Codeberg."
+            exit 1
           fi
 
+          CONVERTER=$(find "$LTT_DIR" -type f -name 'ltt_convert.py' -print -quit)
+          CHECKER=$(find "$LTT_DIR" -type f -name 'ltt_check.py' -print -quit)
+          if [ -z "$CONVERTER" ] || [ -z "$CHECKER" ]; then
+            echo "Luanti Translation Tools checkout is missing ltt_convert.py or ltt_check.py."
+            exit 1
+          fi
+          echo "LTT_COMMIT=$(git -C "$LTT_DIR" rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "CONVERTER_MODE=official-ltt" >> "$GITHUB_ENV"
+          echo "LTT_CONVERT=$CONVERTER" >> "$GITHUB_ENV"
+          echo "LTT_CHECK=$CHECKER" >> "$GITHUB_ENV"
+
+      - name: Use local compatibility fallback when Codeberg is unavailable
+        if: steps.fetch-ltt.outcome != 'success'
+        run: |
+          set -euo pipefail
+          echo "::warning::Codeberg unavailable; using the repository's explicitly-labelled compatibility fallback."
+          CONVERTER="$GITHUB_WORKSPACE/workbench/tools/ltt_tr_compat.py"
+          CHECKER="$CONVERTER"
+          test -f "$CONVERTER"
+          echo "LTT_COMMIT=not-used-local-fallback" >> "$GITHUB_ENV"
+          echo "CONVERTER_MODE=local-compatibility-fallback-not-official-ltt" >> "$GITHUB_ENV"
           echo "LTT_CONVERT=$CONVERTER" >> "$GITHUB_ENV"
           echo "LTT_CHECK=$CHECKER" >> "$GITHUB_ENV"
 
