@@ -2,7 +2,7 @@
 
 ## آخر حالة — 2026-12-31 · Mineclonia Arabic v1.0.1 منشور
 
-الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) متاح الآن. HEAD على `main`: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`.
+الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) متاح الآن. بُني الإصدار من commit `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`؛ وقد أضيفت بعده commits توثيقية فقط على `main`.
 
 نجح [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) كاملاً على Windows وLinux، بما في ذلك الوظائف الست ونشر الإصدار:
 - `TestArabicTextLayout`: ‏18/18 على Windows وLinux.
