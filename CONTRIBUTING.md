@@ -20,7 +20,7 @@ Thank you for taking an interest in the project. Contributions that improve Arab
 
 ## Engine and build contributions
 
-- The supported release targets are the rebuilt Luanti client for Windows x64 and Linux x64. Android is not part of v1.0.0.
+- The supported release targets are the rebuilt Luanti client for Windows x64 and Linux x64. Android is not part of v1.0.1.
 - Keep `luanti/code/` as the only Luanti build source. Do not reintroduce the removed `luanti/5.17.0/` runtime tree or external language activation patches.
 - Keep changes scoped and include regression tests for behavior changes.
 - Separate static validation, configure, build, unit tests, packaging, and real GUI verification in your report. Do not describe a package or GUI as tested unless evidence exists.
