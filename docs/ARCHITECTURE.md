@@ -25,7 +25,7 @@ UTF-8 / wide text
 لا تعكس النص المنطقي يدوياً. يتم تشكيل النص في Raqm مع الحفاظ على فهارس المصدر المنطقية. الترتيب المرئي يختلف عن الترتيب المنطقي خصوصاً في النص المختلط.
 
 ### الخطوط والفهارس
-- الخط المرفق NotoSansArabic-Regular.ttf موجود في luanti/code/fonts وluanti/5.17.0/fonts.
+- الخط المرفق `NotoSansArabic-Regular.ttf` وترخيصه موجودان في `luanti/code/fonts/` ضمن شجرة مصدر المحرك الوحيدة.
 - CGUITTFont يحمل الخط عبر FreeType وينشئ Raqm layouts.
 - يمكن لعنقود glyph أن يأتي من face مختلف عبر fallback.
 - Linux غالباً wchar_t 32-bit؛ Windows wchar_t 16-bit ويحتاج تحويل UTF-16/surrogate pairs إلى UTF-32.
@@ -51,7 +51,7 @@ UTF-8 / wide text
 CMake يولد manifest keys بشرطات slash. Windows filesystem قد يعيد backslashes. normalizeBuiltinFileSha256Path() في src/builtin_files.h يوحدها قبل lookup، ويستخدم في script/cpp_api/s_security.cpp. testBuiltinFileSha256Manifest يختبر entries والمسارات. لا تخف التحذير؛ اختبر exe وbuiltin المتطابقين.
 
 ## 4. قائمة اللغة وLua
-شجرة بناء المصدر luanti/code/builtin، والشجرة المرجعية luanti/5.17.0/builtin. خطأ القائمة الأصلي كان فاصلة مفقودة بعد العربية قبل be؛ الفاصلة موجودة حالياً في النسختين. tools/validate_lua_syntax.py يقرأ كل Lua من الشجرتين لكنه يحتوي regex مخصصاً مع double escaping يحتاج إصلاحاً.
+شجرة builtin المعتمدة هي `luanti/code/builtin/` فقط. أزيلت شجرة `luanti/5.17.0/` القديمة، لذلك يجب أن تستهدف أدوات التحقق مصدر المحرك المدمج وحده. إصلاح فاصلة خيار العربية قبل `be` محفوظ في الملف الفعلي ضمن `luanti/code/builtin/`؛ لا تعتمد على شجرة مرجعية مكررة.
 
 ## 5. CMake/vcpkg
 vcpkg.json يثبت الاعتماديات. Linux triplet x64-linux static، ويستخدم raqm.pc مع pkg-config --static حتى لا تسقط تبعيات HarfBuzz/FriBidi/FreeType. Windows يستخدم x64-windows. تفضيل imported targets يحافظ على transitive link dependencies. ENABLE_SOUND=ON صريح. ZLIB يُكتشف بـ find_package(ZLIB MODULE REQUIRED) لإنشاء ZLIB::ZLIB المتوافق مع static vcpkg.
