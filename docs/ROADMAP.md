@@ -2,7 +2,7 @@
 
 ## الحالة الحالية — 2026-12-31
 
-الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) منشور. رأس `main` عند الإصدار: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`. نجح [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) بالكامل على Windows وLinux، بما في ذلك Arabic layout 18/18 وFileSys 16/16 وحزم العميل وإشعارات التراخيص ونشر Release.
+الإصدار المستقر [Mineclonia Arabic v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1) منشور. commit المصدر الذي بُني منه v1.0.1: `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`. نجح [Run #135](https://github.com/majd7772233-a11y/Mineclonia-Arabic/actions/runs/52935297620) بالكامل على Windows وLinux، بما في ذلك Arabic layout 18/18 وFileSys 16/16 وحزم العميل وإشعارات التراخيص ونشر Release.
 
 أُغلقت بوابة تغليف إشعارات التراخيص التي كانت تمنع اعتماد حزم العميل الكاملة في v1.0.0؛ حزم v1.0.1 تتضمن إشعارات Luanti ومكوناته وvcpkg. لا تزال أصول v1.0.0 محفوظة كما نُشرت، مع بقاء نقصها التاريخي موثقاً.
 
