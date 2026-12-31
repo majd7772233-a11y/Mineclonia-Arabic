@@ -144,14 +144,16 @@ def copy_package_notices(
     )
     (output_dir / "README.md").write_text(readme, encoding="utf-8")
 
-    if required_missing:
-        raise RuntimeError(
-            "required vcpkg notice(s) missing for: " + ", ".join(required_missing)
-        )
+    # Report every installed package without a notice before checking the
+    # required subset. This keeps the strict inventory failure actionable.
     if fail_on_missing and missing_packages:
         raise RuntimeError(
             "installed vcpkg packages without a distributable copyright/license notice: "
             + ", ".join(sorted(missing_packages))
+        )
+    if required_missing:
+        raise RuntimeError(
+            "required vcpkg notice(s) missing for: " + ", ".join(required_missing)
         )
     if not file_records:
         raise RuntimeError("no vcpkg copyright/license files were copied")

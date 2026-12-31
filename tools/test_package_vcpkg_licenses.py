@@ -69,6 +69,34 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
             self.assertEqual(len(saved["files"]), 5)
             self.assertTrue(all(len(x["sha256"]) == 64 for x in saved["files"]))
 
+    def test_manifest_package_names_are_not_confused_with_share_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            installed = root / "vcpkg_installed" / "x64-linux"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            self.write_package(
+                installed, info, "x64-linux", "libjpeg-turbo",
+                {"share/libjpeg-turbo/copyright": "jpeg license\n"},
+            )
+            self.write_package(
+                installed, info, "x64-linux", "gettext-libintl",
+                {"share/intl/copyright": "gettext license\n"},
+            )
+            self.write_package(
+                installed, info, "x64-linux", "sqlite3",
+                {"share/sqlite3/copyright": "sqlite license\n"},
+            )
+            output = root / "output"
+            manifest = copy_package_notices(
+                installed, info, output, "x64-linux",
+                required_ports=(), fail_on_missing=True,
+            )
+            self.assertEqual(manifest["installed_package_count"], 3)
+            self.assertEqual(manifest["packages_with_notices"], 3)
+            self.assertTrue((output / "libjpeg-turbo" / "libjpeg-turbo" / "copyright").is_file())
+            self.assertTrue((output / "gettext-libintl" / "intl" / "copyright").is_file())
+            self.assertTrue((output / "sqlite3" / "sqlite3" / "copyright").is_file())
+
     def test_fails_when_an_installed_package_has_no_notice(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
