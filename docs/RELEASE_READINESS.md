@@ -120,3 +120,10 @@ Artifact IDs من التشغيل نفسه:
 - تعثر جلب أدوات الترجمة الرسمية بسبب استجابة Codeberg HTTP 504؛ خطوة الـfallback المحلية لم تعمل لأن فشل أمر clone أوقف خطوة الـshell رغم وجود فرع fallback.
 - التصحيح الحالي يطبع مسارات الملفات مع دعم الشكلين triplet-prefixed وshare-relative، ويجعل خطوة جلب الأدوات الرسمية قابلة للفشل دون إسقاط الوظيفة، ثم ينقل الاختيار إلى خطوة fallback مستقلة.
 - لا يُنشر v1.0.1 حتى ينجح run جديد على Windows وLinux، وتنجح حزمة الترجمة من Codeberg أو من fallback المحلي الموصوف صراحةً.
+
+
+### Run #133 — التعامل الصحيح مع منافذ vcpkg الفارغة على Linux
+
+- اجتازت الاختبارات والـcatalog validation، واكتمل بناء Linux واختبارا Arabic text-layout وFileSys. فشلت خطوة التغليف فقط لأن gettext-libintl وlibiconv لا يملكان ملف copyright في قائمة الملفات المثبتة في Linux.
+- مراجعة portfiles المثبتة في baseline توضح أن هذين المنفذين يتحولان إلى VCPKG_POLICY_EMPTY_PACKAGE عندما تكون libintl وiconv متاحتين من النظام المضيف. في هذه الحالة لا يوزع vcpkg كود المكتبة؛ يثبت ملفات usage/wrapper تحت share فقط.
+- سيصنف الجامع هذه الحالات على أنها metadata-only إذا لم تتضمن قوائم ملكية الحزمة أي payload فعلي خارج share وdebug/share. أي حزمة تتضمن ملفات في include/lib/bin/tools وما شابه ستظل مطالبة بإشعار قانوني، ويستمر الفشل عند غيابه.

@@ -123,13 +123,54 @@ class PackageVcpkgLicensesTests(unittest.TestCase):
             info = root / "vcpkg_installed" / "vcpkg" / "info"
             self.write_package(
                 installed, info, "x64-linux", "libraqm",
-                {"share/libraqm/usage": "usage information\n"},
+                {
+                    "share/libraqm/usage": "usage information\n",
+                    "include/libraqm.h": "/* library header payload */\n",
+                },
             )
-            with self.assertRaisesRegex(RuntimeError, "without a distributable"):
+            with self.assertRaisesRegex(RuntimeError, "containing payload without a distributable"):
                 copy_package_notices(
                     installed, info, root / "output", "x64-linux",
                     required_ports=("libraqm",), fail_on_missing=True,
                 )
+
+    def test_skips_empty_metadata_only_packages_but_records_them(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            installed = root / "vcpkg_installed" / "x64-linux"
+            info = root / "vcpkg_installed" / "vcpkg" / "info"
+            self.write_package(
+                installed, info, "x64-linux", "zlib",
+                {
+                    "include/zlib.h": "/* zlib header */\n",
+                    "share/zlib/copyright": "zlib license\n",
+                },
+            )
+            self.write_package(
+                installed, info, "x64-linux", "libiconv",
+                {
+                    "share/iconv/vcpkg-cmake-wrapper.cmake": "# wrapper only\n",
+                    "share/libiconv/usage": "metadata only\n",
+                },
+            )
+            self.write_package(
+                installed, info, "x64-linux", "gettext-libintl",
+                {"share/gettext-libintl/usage": "metadata only\n"},
+            )
+
+            output = root / "output"
+            manifest = copy_package_notices(
+                installed, info, output, "x64-linux",
+                required_ports=(), fail_on_missing=True,
+            )
+            self.assertEqual(manifest["installed_package_count"], 3)
+            self.assertEqual(manifest["packages_with_notices"], 1)
+            self.assertEqual(
+                manifest["metadata_only_packages_without_payload"],
+                ["gettext-libintl", "libiconv"],
+            )
+            self.assertEqual(manifest["packages_missing_notices"], [])
+            self.assertTrue((output / "zlib" / "zlib" / "copyright").is_file())
 
     def test_fails_when_a_required_arabic_dependency_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

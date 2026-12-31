@@ -67,6 +67,20 @@ def read_package_manifests(info_dir: Path, triplet: str) -> dict[str, list[str]]
     return packages
 
 
+def is_distributable_payload_path(path: PurePosixPath) -> bool:
+    """Return whether a package file is payload rather than share metadata."""
+    parts = path.parts
+    if not parts:
+        return False
+    if parts[0] == "share":
+        return False
+    if len(parts) >= 2 and parts[0] == "debug" and parts[1] == "share":
+        return False
+    if parts[0] == "vcpkg":
+        return False
+    return True
+
+
 def copy_package_notices(
     installed_dir: Path,
     info_dir: Path,
@@ -86,10 +100,15 @@ def copy_package_notices(
     packages = read_package_manifests(info_dir, triplet)
     copied_packages: list[str] = []
     missing_packages: list[str] = []
+    metadata_only_packages: list[str] = []
     file_records: list[dict[str, object]] = []
 
     for package_name, package_paths in sorted(packages.items()):
         notice_paths: list[PurePosixPath] = []
+        has_distributable_payload = any(
+            is_distributable_payload_path(PurePosixPath(entry))
+            for entry in set(package_paths)
+        )
         for entry in sorted(set(package_paths)):
             path = PurePosixPath(entry)
             if len(path.parts) < 3 or path.parts[0] != "share":
@@ -101,7 +120,12 @@ def copy_package_notices(
                 notice_paths.append(path)
 
         if not notice_paths:
-            missing_packages.append(package_name)
+            if has_distributable_payload:
+                missing_packages.append(package_name)
+            else:
+                # Empty vcpkg ports may install only CMake/pkg-config/usage
+                # metadata when the target system already provides the library.
+                metadata_only_packages.append(package_name)
             continue
 
         copied_any = False
@@ -131,6 +155,7 @@ def copy_package_notices(
         "installed_package_count": len(packages),
         "packages_with_notices": len(copied_packages),
         "copied_packages": copied_packages,
+        "metadata_only_packages_without_payload": sorted(metadata_only_packages),
         "packages_missing_notices": sorted(missing_packages),
         "required_ports": list(required_ports),
         "missing_required_ports": required_missing,
@@ -145,12 +170,14 @@ def copy_package_notices(
         "=========================\n\n"
         f"Triplet: {triplet}\n"
         f"Installed packages: {len(packages)}\n"
-        f"Packages with copied notices: {len(copied_packages)}\n\n"
+        f"Packages with copied notices: {len(copied_packages)}\n"
+        f"Metadata-only packages (no redistributable payload): {len(metadata_only_packages)}\n\n"
         "The package list comes from vcpkg's installed file manifests. Only files "
         "actually owned by an installed package are considered; generated CMake "
         "and pkg-config metadata folders under share/ are not treated as packages. "
-        "The manifest records each copied notice and its SHA-256 digest.\n\n"
-        f"Packages without a notice: {', '.join(sorted(missing_packages)) if missing_packages else 'none'}.\n"
+        "Packages containing only share metadata and no payload are recorded separately "
+        "as metadata-only. The manifest records each copied notice and its SHA-256 digest.\n\n"
+        f"Packages without a notice despite containing payload: {', '.join(sorted(missing_packages)) if missing_packages else 'none'}.\n"
     )
     (output_dir / "README.md").write_text(readme, encoding="utf-8")
 
@@ -158,7 +185,7 @@ def copy_package_notices(
     # required subset. This keeps the strict inventory failure actionable.
     if fail_on_missing and missing_packages:
         raise RuntimeError(
-            "installed vcpkg packages without a distributable copyright/license notice: "
+            "vcpkg packages containing payload without a distributable copyright/license notice: "
             + ", ".join(sorted(missing_packages))
         )
     if required_missing:

@@ -841,3 +841,12 @@ Starting main HEAD: 0104af4f2f402ca798e0a3abe22281a49e89cf32.
 - أداة vcpkg الرسمية `owns` تعرض مسارات الملفات بصيغة `<triplet>/...`؛ الجامع سيزيل بادئة triplet قبل التحقق من الملفات، مع إبقاء قبول الصيغة unprefixed أيضاً.
 - تعثر جلب Luanti Translation Tools الرسمية من Codeberg برسالة HTTP 504، ولم يتم اختيار fallback المحلي في تلك المحاولة. جرى فصل المحاولة الرسمية عن fallback في خطوتين مستقلتين، مع continue-on-error على الأولى، حتى لا يحجب تعطل الخدمة الخارجية بناء حزمة الترجمة.
 - Windows كان لا يزال في مرحلة البناء وقت تدوين هذا الإدخال؛ لا يُعلن نجاح v1.0.1 حتى تجتاز المنصتان تحقق الحزمة بعد هذا التصحيح.
+
+
+## 2026-12-31 — Run #133: اكتشاف منافذ Linux الفارغة من vcpkg
+
+- Run #133 على commit fd7113eb376c6fcb6d8e11eea27b20e7db6c7b61.
+- نجحت catalog-validation (بما فيها اختبارات الجامع) ونجحت خطوة الترجمة عبر fallback المحلي بعد تكرار Codeberg HTTP 504، ثم اجتاز Linux build واختبارات Arabic text-layout وFileSys.
+- أخفقت خطوة التغليف فقط مع حزمتَي gettext-libintl وlibiconv. مراجعة portfiles المثبتة في baseline أكدت أنهما يصيران empty packages على Linux عندما يوفر النظام libintl/iconv، ولا يحتويان إلا ملفات share metadata/wrappers.
+- يضيف التصحيح الحالي تصنيفاً صريحاً للحزم metadata-only عندما لا تحتوي payload خارج share، ويسجلها في manifest بدلاً من اعتبارها اعتماداً موزعاً. تظل أي حزمة تحمل payload بلا copyright سبباً للفشل.
+- Windows لا يزال قيد البناء وقت كتابة هذا السجل؛ لا يُعد إصدار v1.0.1 جاهزاً حتى ينجح تحقق الحزمتين.

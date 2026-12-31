@@ -66,3 +66,8 @@ The v1.0.1 packaging collector enumerates installed ports from the vcpkg install
 ## vcpkg installed-file manifest path handling
 
 vcpkg package file lists may record paths with the triplet as their first component (for example, `x64-linux/share/harfbuzz/copyright`). The packager strips that leading triplet component before resolving the file under the triplet-specific installed directory, and also accepts paths already relative to that directory. It never treats generated CMake/pkg-config folders as package identities.
+
+
+## Empty vcpkg packages on systems with built-in dependencies
+
+Some vcpkg ports intentionally become empty packages on a particular platform when the required library is supplied by the host system. If the installed file manifest contains only share metadata (for example usage instructions or a CMake wrapper) and no redistributable payload, the notice collector records the package under metadata_only_packages_without_payload. Any package manifest containing actual payload outside share remains subject to the strict copyright/license requirement.
