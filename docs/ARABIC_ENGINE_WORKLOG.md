@@ -890,3 +890,47 @@ Starting main HEAD: 0104af4f2f402ca798e0a3abe22281a49e89cf32.
 ### التوثيق بعد الإصدار
 
 بعد نشر v1.0.1، جرى تحديث README العربي والإنجليزي، CONTRIBUTING، SECURITY، SOURCE_VERSION، THIRD_PARTY_NOTICES، PROGRESS، PROJECT_STATE، RELEASE_READINESS، ROADMAP، BUILD_TESTING، ARABIC_ENGINE_SUPPORT، ARABIC_ENGINE_HANDOFF، NEXT_SESSION_PROMPT، PROJECT_OVERVIEW، وFILE_MAP وARCHITECTURE. فُصل commit المصدر الذي بني منه الإصدار عن commits توثيق main اللاحقة. كانت هذه commits توثيقية فقط ولم تغيّر C++ أو Lua أو PO أو ملفات الإصدار.
+
+
+## 2026-12-31 — مزامنة checkout ومراجعة مسار ترجمة PO وقبول Windows
+
+**Starting main HEAD:** `cc75d2a8be75e29e79c2b8a18b43b702fcf5c920`  
+**Release source commit:** `ff9f47b47453e6b69b3d6ffefe7f577c27bb3e97`  
+**Stable release:** [v1.0.1](https://github.com/majd7772233-a11y/Mineclonia-Arabic/releases/tag/mineclonia-arabic-native-v1.0.1)
+
+### مزامنة checkout المحلي
+
+- قبل التحديث كان `D:\MyApps\Mineclonia-Arabic` على `main` عند `0104af4f2f402ca798e0a3abe22281a49e89cf32`، وكانت الشجرة نظيفة.
+- جرى `git fetch origin main`، والتحقق من أن الهدف هو `cc75d2a8be75e29e79c2b8a18b43b702fcf5c920`، ثم تطبيق `git merge --ff-only`.
+- النتيجة: `main` عند HEAD المطلوب، و`git status --short --branch` أظهر `## main...origin/main` فقط.
+- لم يتم لمس `D:\Programs\Luanti Portable Test` أو عوالم المستخدم أو أي تثبيت Luanti.
+
+### محاولة قبول حزمة Windows المنشورة
+
+- بدأ تنزيل `luanti-arabic-windows-x64.zip` من رابط Release الرسمي إلى مجلد اختبار مؤقت منفصل على القرص E.
+- الحجم المنتظر 20,947,700 بايت؛ توقف النقل عند 866,174 بايت ولم يكتمل.
+- أوقفت العملية وأزلت الملف الجزئي ومجلد الاختبار. لم يتم استخراج الحزمة أو تشغيل `luanti.exe`، وبالتالي لم يحدث GUI acceptance أو اختبار runtime على الجهاز في هذه الدفعة.
+- فشل النقل لا يُصنّف كفشل للحزمة؛ بصمات Artifacts وRelease تطابقت في التدقيق المستقل السابق. تبقى تجربة GUI والتخزين اليدوي مفتوحة.
+
+### مراجعة بديل PO الأصلي
+
+وثائق Luanti الحالية تذكر أن PO هو التنسيق الموصى به ومدعوم منذ 5.10.0، وأن TR تنسيق قديم أقل مرونة ومدعوم للتوافق؛ وتوصي صراحة باستخدام PO عند الإمكان. الروابط:
+- [Luanti — Translating Mods and Games](https://docs.luanti.org/for-creators/translation/mods-and-games/)
+- [Luanti — Luma and Flint announcement, 2026-12-05](https://blog.luanti.org/2026/12/05/luma-and-flint/)
+- [luanti-org/modtools](undefined)
+
+فحص المصدر المحلي للمحرك:
+- `Translations::loadTranslation()` يختار قارئاً لـ`.tr` أو `.po` أو `.mo`.
+- `loadPoTranslation()` يعالج PO وPlural-Forms؛ و`loadPoEntry()` يعالج `msgctxt` والجمع.
+- عند غياب `msgctxt` يعتمد مجال الترجمة اسم الملف الأساسي، وعند وجوده يستخدم المحرك قيمة السياق كمجال. لذلك يتطلب اعتماد PO-only جرد filename/textdomain شامل قبل التعبئة.
+- عُرض مثالان من المصدر المثبت: `mcl_init.ar.po` مع `# textdomain: mcl_init`، و`mcl_biome_dispatch.ar.po` الذي يحمل الجمع ومجاله `mcl_biome_dispatch`. لا يمثل ذلك تدقيقاً شاملاً للوحدات الـ163.
+- مستودع `luanti-org/modtools` يصف `mod_translation_updater.py` بأنه ينشئ/يحدث ملفات TR من نصوص Lua؛ لا يقدم مسار PO→TR موثقاً. ويعرض Flint مساراً حديثاً لتحويل TR إلى PO وتوليد/تحديث PO.
+
+### القرار والتجارب المطلوبة
+
+- لا تغيير في C++ أو Lua أو PO أو مولّد الحزمة في هذه الدفعة.
+- أضيف مسار بحث مستقبلي لتجربة ZIP runtime يحتوي PO الأصلي لكل الوحدات الـ163 بدلاً من تحويل معظمها إلى TR.
+- شروط النجاح قبل اعتماده: تطابق اسم الملف مع textdomain، تغطية المفاتيح، placeholders، plurals، contexts، اختبار تحميل داخل Luanti الفعلي، ثم Windows/Linux package وin-game acceptance.
+- إذا بقيت وحدات TR، يستمر طلب مقارنة `tools/ltt_tr_compat.py` مع أداة LTT الرسمية عند استعادة Codeberg. مراجعة قواعد المحرك ليست بديلاً عن المقارنة التفاضلية.
+- commits هذه الدفعة توثيقية فقط، ولا تغيّر الإصدار المنشور v1.0.1.
+
