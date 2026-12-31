@@ -11,7 +11,7 @@
 - أُضيفت إشعارات Luanti والمكونات واعتماديات vcpkg إلى حزمتَي العميل؛ فحوص التغليف نجحت على النظامين.
 - الأصول السبعة نشرت مع SHA-256. التفاصيل والأحجام في [جاهزية الإصدار](docs/RELEASE_READINESS.md).
 
-**تنبيه المصدر:** Codeberg أعاد HTTP 504 خلال جلب Luanti Translation Tools في Run #135؛ لذلك استخدم workflow محوّل التوافق المحلي `tools/ltt_tr_compat.py` ودوّن `converter_is_official_ltt=false`. الحزمة نجحت، لكن المقارنة التفاضلية مع الأداة الرسمية لا تزال مطلوبة.
+**تنبيه المصدر:** Codeberg أعاد HTTP 504 خلال جلب Luanti Translation Tools في Run #135؛ لذلك استخدم workflow محوّل التوافق المحلي `tools/ltt_tr_compat.py` ودوّن `converter_is_official_ltt=false`. الحزمة نجحت، لكن لا يوجد إثبات تماثل مع الأداة الرسمية. الخيار الجاري تقييمه هو حزمة PO أصلية كاملة؛ وتظل المقارنة التفاضلية مطلوبة إذا استمر استخدام TR.
 
 checkout المحلي `D:\MyApps\Mineclonia-Arabic` متزامن الآن مع `origin/main` عند `cc75d2a8be75e29e79c2b8a18b43b702fcf5c920` وشجرته نظيفة. محاولة تنزيل حزمة Windows لقبول GUI توقفت عند 866,174 من 20,947,700 بايت؛ أزيل الملف الجزئي ولم يُشغّل العميل.
 
